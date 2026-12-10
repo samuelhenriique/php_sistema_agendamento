@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\AppointmentStatus;
+use App\Http\Controllers\Controller;
+use App\Models\Customer;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class CustomerController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $term = trim((string) $request->query('q'));
+        $digits = preg_replace('/\D+/', '', $term);
+
+        $customers = Customer::query()
+            ->withCount('appointments')
+            ->withSum(['appointments as spent_cents' => fn ($q) => $q->where('status', AppointmentStatus::Completed)], 'total_cents')
+            ->withMax('appointments as last_visit', 'starts_at')
+            ->when($term !== '', fn ($q) => $q->where(fn ($q) => $q
+                ->where('name', 'like', "%{$term}%")
+                ->when($digits !== '', fn ($q) => $q->orWhere('phone', 'like', "%{$digits}%"))))
+            ->orderByDesc('last_visit')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.customers.index', ['customers' => $customers, 'term' => $term]);
+    }
+
+    public function show(Customer $customer): View
+    {
+        $customer->load(['vehicles', 'appointments' => fn ($q) => $q->with(['services', 'vehicle'])->latest('starts_at')]);
+
+        return view('admin.customers.show', ['customer' => $customer]);
+    }
+
+    /** Busca pelo telefone para preencher o novo agendamento do painel. */
+    public function lookup(Request $request): JsonResponse
+    {
+        $phone = Customer::normalizePhone((string) $request->query('phone'));
+        $customer = strlen($phone) >= 10 ? Customer::with('vehicles')->where('phone', $phone)->first() : null;
+
+        return response()->json($customer ? [
+            'found' => true,
+            'name' => $customer->name,
+            'email' => $customer->email,
+            'vehicles' => $customer->vehicles->map(fn ($v) => ['model' => $v->model, 'plate' => $v->plate])->values(),
+            'last_size' => $customer->appointments()->latest('starts_at')->value('vehicle_size'),
+        ] : ['found' => false]);
+    }
+}
