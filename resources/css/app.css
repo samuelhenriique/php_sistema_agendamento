@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../app/Enums/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Sora', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Azul da logo FR Estética */
+    --color-brand-50: #eef5ff;
+    --color-brand-100: #d9e8ff;
+    --color-brand-200: #bcd6ff;
+    --color-brand-300: #8ebbff;
+    --color-brand-400: #5996fb;
+    --color-brand-500: #2f74f0;
+    --color-brand-600: #0b57c9;
+    --color-brand-700: #0a47a6;
+    --color-brand-800: #0e3d86;
+    --color-brand-900: #11356b;
+
+    /* Grafite dos fundos escuros */
+    --color-ink-800: #1a1f27;
+    --color-ink-900: #11151b;
+    --color-ink-950: #0a0d11;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+    }
+
+    body {
+        @apply bg-white text-zinc-800 antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+}
+
+@layer components {
+    .btn,
+    .btn-primary,
+    .btn-dark,
+    .btn-ghost,
+    .btn-ghost-dark {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500;
+    }
+
+    .btn-dark {
+        @apply bg-ink-900 text-white hover:bg-ink-800;
+    }
+
+    .btn-ghost {
+        @apply text-zinc-700 ring-1 ring-zinc-200 ring-inset hover:bg-zinc-50;
+    }
+
+    .btn-ghost-dark {
+        @apply text-white ring-1 ring-white/15 ring-inset hover:bg-white/5;
+    }
+
+    .btn-sm {
+        @apply rounded-lg px-3 py-2 text-xs;
+    }
+
+    .field-label {
+        @apply mb-1.5 block text-sm font-medium text-zinc-700;
+    }
+
+    .field {
+        @apply block w-full rounded-xl border-0 bg-white px-4 py-3 text-base text-zinc-900 sm:text-sm shadow-xs ring-1 ring-zinc-200 ring-inset placeholder:text-zinc-400 focus:ring-2 focus:ring-brand-500 focus:outline-none;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-xs font-medium text-rose-600;
+    }
+
+    .card {
+        @apply rounded-2xl bg-white ring-1 ring-zinc-200/80;
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset;
+    }
+
+    .eyebrow {
+        @apply text-xs font-semibold tracking-[0.2em] text-brand-500 uppercase;
+    }
+}
