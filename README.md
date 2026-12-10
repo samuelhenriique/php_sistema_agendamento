@@ -1,140 +1,148 @@
-# # 📅 Sistema de Agendamento em PHP
+# FR Lavação & Estética
 
-Este é um sistema simples de agendamento de serviços, desenvolvido em **PHP**, com **MySQL** no backend e design moderno e responsivo com **HTML, CSS e JavaScript**.
+Site e sistema de agendamento online da [FR Lavação & Estética](https://www.instagram.com/fr__estetica/), lavação e estética automotiva. Feito em Laravel 13, com Tailwind CSS 4 e Alpine.js, pensado primeiro para o celular.
 
-## 🚀 Funcionalidades
-
-- 📋 Cadastro de agendamentos com nome, telefone, serviço, data e horário.
-- 🗓️ Listagem de agendamentos por data.
-- 🔍 Filtro por serviço, status e nome do cliente.
-- ✏️ Edição e exclusão de agendamentos.
-- ✅ Status do agendamento: Pendente, Confirmado, Cancelado.
-- ⏰ Validação de horários disponíveis com intervalo de 60 minutos (das 08:00 às 18:00).
-- 📱 Layout responsivo para celular e desktop.
-
-## 💻 Tecnologias Utilizadas
-
-- PHP (puro)
-- MySQL
-- HTML5 & CSS3
-- JavaScript (com validações no cliente)
-- Bootstrap (para o layout)
-- Font Awesome (ícones)
-
-
-## 📦 Estrutura do Projeto
-
-📁 agendamento/
-├── 📁 admin/
-│   ├── cadastrar_servico.php
-│   ├── editar_agendamento.php
-│   ├── excluir_agendamento.php
-│   ├── listar_agendamentos.php
-│   └── painel.php
-├── 📁 assets/
-│   ├── agendamentos.css
-│   ├── form.css
-│   └── style.css
-├── 📁 cliente/
-│   ├── agendar.php
-│   └── confirmacao.php
-├── 📁 config/
-│   └── db.php
-├── 📁 includes/
-│   ├── footer.php
-│   └── header.php
-├── 📁 servicos/
-│   └── cadastrar.php
-├── banco.sql
-├── index.php
-├── script.js
-└── README.md
-
-
-## ⚙️ Configuração
-
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/samuelhenriique/php_sistema_agendamento.git
-   
-2. Importe o banco de dados banco.sql no seu MySQL (caso exista).
-
-
-3. Configure a conexão com o banco em `config/db.php`:
-```php
-$conn = new PDO('mysql:host=localhost;dbname=agendamento_db', 'usuario', 'senha');
-```
-
-
-4. Rode o projeto com um servidor local (ex: XAMPP, WAMP ou PHP embutido):
-```bash
-php -S localhost:8000
-```
-
-
-## 📌 Melhorias Futuras
-- Login e autenticação de administradores
-- Dashboard com estatísticas
-- Confirmação automática por e-mail ou WhatsApp
-- Exportação para Excel/PDF
-
----
-
-# FR Lavação - Sistema de Agendamento
-
-Bem-vindo ao sistema de agendamento online da FR Lavação! Este projeto permite que clientes agendem serviços de lavagem automotiva de forma prática, rápida e moderna.
+> A versão anterior (PHP puro) está na branch `v1-fr_lavacao`.
 
 ## Funcionalidades
-- Agendamento online de serviços
-- Seleção de múltiplos serviços
-- Resumo do agendamento em tempo real
-- Interface responsiva e moderna
-- Confirmação visual e navegação intuitiva
 
-## Telas do Sistema
+### Site do cliente
 
-### Tela Inicial
-![Tela Inicial](assets/readme/tela-inicial.png)
+- Serviços com preço por porte do carro (pequeno, médio e camionete) e tempo estimado, organizados como na tabela da loja.
+- Agendamento em 3 passos: porte e serviços, data e horário, dados do cliente.
+- Escolha da data pela semana atual ou por um calendário do mês. Dias passados, fechados, feriados e datas além do limite ficam bloqueados.
+- Horários livres calculados a partir do horário de funcionamento, da duração dos serviços, dos agendamentos existentes, dos bloqueios e da antecedência mínima.
+- Proteção contra dois agendamentos no mesmo horário (nova checagem dentro de uma transação, com trava).
+- Pagamento na entrega: Pix, cartão (maquininha) ou dinheiro.
+- Página de confirmação com código, mensagem pronta para o WhatsApp, Pix copia e cola com QR Code (já com o valor) e cancelamento com antecedência.
+- Leva e traz por bairro, com taxa somada ao total e tempo extra reservado na agenda.
+- Galeria de antes e depois com comparador de arrastar.
+- Avaliações reais do Google (Places API) e depoimentos cadastrados no painel.
+- Carrossel com os serviços mais procurados.
 
-### Seleção de Serviços
-![Seleção de Serviços](assets/readme/servicos.png)
+### Painel (`/admin`)
 
-### Agendamento
-![Agendamento](assets/readme/agendamento.png)
+- Login com limite de tentativas.
+- Visão geral: agenda do dia, próximos dias, pendentes, faturamento e previsão do mês.
+- Agendamentos: filtros, busca por nome, telefone, placa ou código, e mudança de status (pendente, confirmado, em andamento, concluído, cancelado, não compareceu).
+- Novo agendamento pelo painel, para clientes do WhatsApp ou que chegam na hora: busca o cliente pelo telefone, mostra os horários livres e permite encaixe.
+- Remarcação e ajuste do valor final (desconto ou extra).
+- Bloqueios da agenda: folga de um dia ou de um período, pausas fixas (como almoço) e feriados nacionais fechados automaticamente, com opção de liberar.
+- Serviços com preço único ou por porte. Porte em branco fica como "sob consulta".
+- Clientes com histórico, veículos e total gasto.
+- Galeria (fotos enviadas pelo celular, redimensionadas e sem dados de localização), depoimentos e bairros do leva e traz.
+- Botão para pedir avaliação no Google pelo WhatsApp após o serviço concluído.
+- E-mails para o dono a cada agendamento novo ou cancelado pelo site, e resumo da agenda do dia seguinte toda noite.
 
-### Listagem de Agendamentos (Admin)
-![Listagem de Agendamentos](assets/readme/listagem.png)
+## Estrutura
 
-> **Observação:** As imagens acima são exemplos. Para adicionar suas próprias capturas de tela, salve-as na pasta `assets/readme/` e atualize os nomes dos arquivos conforme necessário.
-
-## Como Executar
-1. Clone este repositório
-2. Configure o banco de dados MySQL usando o arquivo `banco.sql`
-3. Ajuste as configurações de conexão em `config/db.php`
-4. Inicie um servidor local (XAMPP, WAMP, etc.) e acesse `index.php`
-
-## Estrutura do Projeto
 ```
-index.php
-assets/
-  style.css
-  form.css
-  readme/
-    tela-inicial.png
-    servicos.png
-    agendamento.png
-    listagem.png
-cliente/
-admin/
-config/
-includes/
-servicos/
+app/
+  Console/Commands/     agenda:resumo, google:place
+  Enums/                status do agendamento
+  Http/Controllers/     site (Home, Booking, Availability) e Admin/
+  Http/Requests/        validações
+  Mail/                 aviso de agendamento e resumo diário
+  Models/               Service, Customer, Vehicle, Appointment, ScheduleBlock,
+                        DeliveryZone, GalleryItem, Review
+  Services/
+    Availability.php    horários livres, feriados e bloqueios
+    BookingService.php  criação, remarcação e cancelamento
+    GoogleReviews.php   avaliações do Google com cache
+  Support/              Money, Pix (BR Code), Holidays, ImageUploader, OwnerNotifier
+config/business.php     dados da loja, pagamento, portes e regras da agenda
+resources/views/        Blade (site, painel e e-mails)
+resources/js/           agendamento, carrossel e formulários do painel
+tests/                  testes de feature e unitários
 ```
 
-## Licença
-Este projeto é de uso livre para fins de estudo e aprimoramento.
+Valores são guardados em centavos. O preço e a duração de cada serviço ficam gravados no agendamento, então mudar a tabela não altera o histórico.
 
----
-Desenvolvido por FR Lavação 🚗💦
+## Como rodar
 
+Requisitos: PHP 8.3+, Composer, Node 20+ e MySQL (ou SQLite).
 
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
+
+Configure o banco no `.env`. Exemplo com MySQL:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=fr_estetica
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Depois:
+
+```bash
+php artisan migrate --seed
+php artisan storage:link
+npm run build
+php artisan serve
+```
+
+O site fica em http://localhost:8000 e o painel em http://localhost:8000/admin.
+
+O seeder cria os serviços da tabela de preços e o usuário do painel com `ADMIN_EMAIL` e `ADMIN_PASSWORD`. Se a senha estiver vazia, uma senha aleatória é gerada e mostrada uma única vez no terminal.
+
+## Configuração
+
+Os dados da loja ficam em `config/business.php` e no `.env`.
+
+| Item | Variável ou chave |
+| --- | --- |
+| WhatsApp, Instagram, endereço | `BUSINESS_WHATSAPP`, `BUSINESS_INSTAGRAM`, `BUSINESS_ADDRESS`, `BUSINESS_CITY` |
+| Carros atendidos ao mesmo tempo | `BUSINESS_CAPACITY` |
+| Horário de funcionamento | `hours` |
+| Portes do carro | `vehicle_sizes` |
+| Formas de pagamento | `payment_methods`, `payment_note` |
+| Pix copia e cola | `BUSINESS_PIX_KEY`, `BUSINESS_PIX_NAME`, `BUSINESS_PIX_CITY` |
+| Perfil e avaliações do Google | `BUSINESS_GOOGLE_URL`, `BUSINESS_GOOGLE_PLACE_ID`, `GOOGLE_PLACES_API_KEY` |
+| E-mail que recebe os avisos | `BUSINESS_NOTIFY_EMAIL` (padrão: `ADMIN_EMAIL`) |
+| Horário do resumo diário | `BUSINESS_DAILY_AGENDA_AT` |
+| Regras da agenda | `slot_interval`, `min_notice`, `max_days_ahead`, `cancel_notice`, `pickup_buffer` |
+
+Preços, serviços, bloqueios, galeria, depoimentos e bairros são editados pelo painel.
+
+### E-mails
+
+Em desenvolvimento, `MAIL_MAILER=log` só grava os e-mails em `storage/logs/laravel.log`. Em produção, configure um SMTP, por exemplo com uma senha de app do Gmail:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=sua-conta@gmail.com
+MAIL_PASSWORD=senha-de-app
+MAIL_FROM_ADDRESS=sua-conta@gmail.com
+```
+
+O resumo diário usa o agendador do Laravel. No servidor, adicione ao cron:
+
+```
+* * * * * cd /caminho/do/projeto && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Para enviar na hora: `php artisan agenda:resumo` (amanhã) ou `php artisan agenda:resumo --today`.
+
+### Avaliações do Google
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto, vincule o faturamento, ative a Places API (New) e crie uma chave restrita a essa API.
+2. Coloque a chave em `GOOGLE_PLACES_API_KEY`.
+3. Descubra o Place ID da loja com `php artisan google:place "FR Estética Automotiva"` e coloque em `BUSINESS_GOOGLE_PLACE_ID`.
+
+O site consulta o Google no máximo a cada 12 horas e mostra até 5 avaliações. Se a API falhar, usa o último resultado salvo.
+
+## Testes
+
+```bash
+php artisan test
+```
