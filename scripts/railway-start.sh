@@ -20,6 +20,11 @@ if [ -z "$APP_URL" ] && [ -n "$RAILWAY_PUBLIC_DOMAIN" ]; then
     export APP_URL="https://$RAILWAY_PUBLIC_DOMAIN"
 fi
 
+# Descarta caches gerados no build (sem chave e sem banco), para valer o que está acima.
+php artisan config:clear --no-interaction || true
+php artisan route:clear --no-interaction || true
+php artisan view:clear --no-interaction || true
+
 touch database/database.sqlite
 # Sem ADMIN_PASSWORD no painel, a senha do admin aparece nos registros do deploy.
 php artisan migrate --force --seed --no-interaction
