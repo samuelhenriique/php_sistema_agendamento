@@ -30,7 +30,7 @@
 
             <nav class="hidden items-center gap-8 text-sm text-zinc-300 md:flex">
                 <a href="{{ route('home') }}#servicos" class="hover:text-white">Serviços</a>
-                <a href="{{ route('home') }}#como-funciona" class="hover:text-white">Como funciona</a>
+                <a href="{{ route('home') }}#avaliacoes" class="hover:text-white">Avaliações</a>
                 <a href="{{ route('home') }}#pagamento" class="hover:text-white">Pagamento</a>
                 <a href="{{ route('home') }}#contato" class="hover:text-white">Contato</a>
                 <a href="{{ route('home') }}#agendar" class="btn-primary btn-sm">Agendar agora</a>
@@ -45,12 +45,27 @@
         <nav x-show="open" x-collapse x-cloak class="border-t border-white/5 md:hidden" @click="open = false">
             <div class="flex flex-col gap-1 px-5 py-4 text-zinc-200">
                 <a href="{{ route('home') }}#servicos" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Serviços</a>
-                <a href="{{ route('home') }}#como-funciona" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Como funciona</a>
+                <a href="{{ route('home') }}#avaliacoes" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Avaliações</a>
                 <a href="{{ route('home') }}#pagamento" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Pagamento</a>
                 <a href="{{ route('home') }}#contato" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Contato</a>
                 <a href="{{ route('home') }}#agendar" class="btn-primary mt-2">Agendar agora</a>
             </div>
         </nav>
+
+        @if (request()->routeIs('home'))
+            {{-- Celular: atalhos das seções, aparecem depois do topo e somem dentro do agendamento --}}
+            <nav x-data="sectionNav" x-show="visible && ! open && ! $store.ui.bookingVisible" x-cloak
+                 x-transition:enter="transition duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:leave="transition duration-150" x-transition:leave-end="opacity-0"
+                 class="border-t border-white/5 md:hidden" aria-label="Seções da página">
+                <div class="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none]">
+                    <template x-for="item in items" :key="item.id">
+                        <a :href="'#' + item.id" x-text="item.label"
+                           class="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition"
+                           :class="active === item.id ? 'bg-white text-ink-950' : 'text-zinc-300 hover:text-white'"></a>
+                    </template>
+                </div>
+            </nav>
+        @endif
     </header>
 
     <main>
@@ -66,21 +81,21 @@
     <footer id="contato" class="relative overflow-hidden bg-ink-950 text-zinc-400">
         <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[48rem] -translate-x-1/2 rounded-full bg-brand-600/10 blur-3xl"></div>
 
-        <div class="relative mx-auto max-w-6xl px-5 pt-16 sm:pt-20">
+        <div class="relative mx-auto max-w-6xl px-5 pt-12 sm:pt-20">
             {{-- Chamada --}}
-            <div class="flex flex-col gap-6 rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-8 text-white shadow-2xl shadow-brand-900/40 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-col gap-6 rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-white shadow-2xl shadow-brand-900/40 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                     <h2 class="font-display text-2xl font-semibold sm:text-3xl">Bora deixar seu carro brilhando?</h2>
                     <p class="mt-2 text-brand-100">Agende online em poucos cliques ou chame a gente no WhatsApp.</p>
                     <a href="{{ $insta }}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"><x-icon name="instagram" class="size-4"/> Veja o antes e depois no {{ '@'.config('business.instagram') }}</a>
                 </div>
-                <div class="flex flex-col gap-3 sm:flex-row">
-                    <a href="{{ route('home') }}#agendar" class="btn bg-white text-ink-950 hover:bg-brand-50"><x-icon name="calendar" class="size-4"/> Agendar horário</a>
+                <div class="grid grid-cols-[1fr_auto] gap-3 sm:flex">
+                    <a href="{{ route('home') }}#agendar" class="btn bg-white whitespace-nowrap text-ink-950 hover:bg-brand-50"><x-icon name="calendar" class="size-4"/> Agendar horário</a>
                     <a href="{{ $whats }}" target="_blank" rel="noopener" class="btn bg-white/10 text-white ring-1 ring-white/25 ring-inset hover:bg-white/15"><x-brand name="whatsapp" class="size-4"/> WhatsApp</a>
                 </div>
             </div>
 
-            <div class="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+            <div class="grid gap-10 py-12 sm:grid-cols-2 sm:gap-12 sm:py-16 lg:grid-cols-12 lg:gap-8">
                 {{-- Marca --}}
                 <div class="lg:col-span-3">
                     <a href="{{ route('home') }}" class="flex items-center gap-3 text-white">
@@ -111,9 +126,11 @@
                             </a>
                         </li>
                         @if (config('business.address'))
-                            <li class="flex items-center gap-3">
-                                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-brand-400"><x-icon name="map-pin" class="size-4"/></span>
-                                <span><span class="block text-xs text-zinc-500">Endereço</span><span class="text-zinc-200">{{ config('business.address') }}{{ config('business.city') ? ' · '.config('business.city') : '' }}</span></span>
+                            <li>
+                                <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(config('business.address').', '.config('business.city')) }}" target="_blank" rel="noopener" class="group flex items-center gap-3">
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-brand-400"><x-icon name="map-pin" class="size-4"/></span>
+                                    <span><span class="block text-xs text-zinc-500">Endereço · abrir no mapa</span><span class="text-zinc-200 group-hover:text-white">{{ config('business.address') }}{{ config('business.city') ? ' · '.config('business.city') : '' }}</span></span>
+                                </a>
                             </li>
                         @endif
                     </ul>

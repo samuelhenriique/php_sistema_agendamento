@@ -9,6 +9,7 @@ const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
 const monthDay = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' });
 const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
 const monthYear = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
+const monthShort = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
 
 // Momento em que a página carregou: base para avançar a hora enviada pelo servidor.
 const loadedAt = Date.now();
@@ -198,6 +199,7 @@ export default (config) => ({
             iso,
             num: d.getDate(),
             weekday: weekday.format(d).replace('.', ''),
+            month: monthShort.format(d).replace('.', ''),
             today: iso === toIso(this.today),
             past: d < this.today,
             pickable: this.isPickable(d),
@@ -234,6 +236,22 @@ export default (config) => ({
     },
 
     // Semana (segunda a domingo) ---------------------------------------------
+    /** Centraliza o dia escolhido na faixa, rolando só na horizontal (sem mexer na página). */
+    centerDay(strip, iso) {
+        const day = strip?.querySelector(`[data-iso="${iso}"]`);
+        if (!day || !strip.clientWidth) return;
+        const s = strip.getBoundingClientRect();
+        const b = day.getBoundingClientRect();
+        strip.scrollTo({ left: strip.scrollLeft + b.left - s.left - (s.width - b.width) / 2, behavior: 'smooth' });
+    },
+
+    /** Celular: todos os dias de hoje até o limite, numa faixa para deslizar. */
+    get stripDays() {
+        const days = [];
+        for (let d = this.today; d <= this.maxDate; d = addDays(d, 1)) days.push(this.dayInfo(d));
+        return days;
+    },
+
     get week() {
         return Array.from({ length: 7 }, (_, i) => this.dayInfo(addDays(this.weekStart, i)));
     },
@@ -422,7 +440,14 @@ export default (config) => ({
     },
 
     scrollTop() {
-        this.$nextTick(() => this.$refs.top?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        this.$nextTick(() => {
+            // No celular a barra de passos fica presa no topo: rola até o começo do formulário, descontando cabeçalho e barra.
+            const mobile = !window.matchMedia('(min-width: 40rem)').matches;
+            const target = mobile ? this.$refs.form : this.$refs.top;
+            if (!target) return;
+            const offset = mobile ? 64 + (this.$refs.top?.offsetHeight ?? 0) + 8 : 96;
+            window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+        });
     },
 
     submit(event) {

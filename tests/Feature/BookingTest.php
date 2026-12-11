@@ -96,7 +96,7 @@ class BookingTest extends TestCase
             ->assertSee('Pix')
             ->assertSee('Dinheiro')
             ->assertSee('Cartão')
-            ->assertSee('Você só paga quando o carro estiver pronto');
+            ->assertSee('Paga só na entrega');
     }
 
     public function test_returning_customer_is_reused_by_phone(): void

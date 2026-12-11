@@ -168,3 +168,18 @@
         .emblem-gun, .emblem-polisher, .emblem-jet, .emblem-drop, .emblem-pad-glint, .emblem-bubble { animation: none; }
     }
 }
+
+/* Âncoras: descontam o cabeçalho fixo (no celular ele tem a faixa de atalhos embaixo). */
+@layer base {
+    section[id], footer[id] {
+        scroll-margin-top: 6.5rem;
+    }
+    #agendar {
+        scroll-margin-top: 4rem;
+    }
+    @media (min-width: 48rem) {
+        section[id], footer[id] {
+            scroll-margin-top: 4rem;
+        }
+    }
+}
