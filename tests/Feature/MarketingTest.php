@@ -179,6 +179,7 @@ class MarketingTest extends TestCase
     public function test_reviews_crud_and_home_section(): void
     {
         config(['business.google_url' => null]);
+        Review::query()->delete(); // começa sem as avaliações iniciais da migration
         $this->actingAs(User::factory()->create());
 
         $this->get('/')->assertDontSee('Quem já cuidou do carro');
