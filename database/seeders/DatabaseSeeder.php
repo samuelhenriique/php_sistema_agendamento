@@ -14,7 +14,10 @@ class DatabaseSeeder extends Seeder
 
         $email = env('ADMIN_EMAIL', 'admin@frestetica.local');
 
-        if (! User::where('email', $email)->exists()) {
+        if (env('ADMIN_PASSWORD') && ($admin = User::where('email', $email)->first())) {
+            // Admin já existe: mantém a senha em dia com ADMIN_PASSWORD.
+            $admin->update(['password' => env('ADMIN_PASSWORD')]);
+        } elseif (! User::where('email', $email)->exists()) {
             $password = env('ADMIN_PASSWORD') ?: Str::password(14, symbols: false);
 
             User::create([

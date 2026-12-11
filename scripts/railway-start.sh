@@ -5,6 +5,13 @@ set -e
 
 # .env base: as variáveis definidas no painel do Railway têm prioridade sobre ele.
 [ -f .env ] || cp .env.example .env
+# A senha do admin vem só do painel do Railway (a linha vazia do exemplo não pode valer).
+sed -i '/^ADMIN_PASSWORD=/d' .env
+if [ -n "$ADMIN_PASSWORD" ]; then
+    echo "ADMIN_PASSWORD definida no painel: o admin usa essa senha."
+else
+    echo "ADMIN_PASSWORD não definida: a senha do admin aparece abaixo."
+fi
 
 # Chave do app: usa a do painel (APP_KEY) se houver; senão gera uma para este container.
 if [ -z "$APP_KEY" ] && ! grep -q '^APP_KEY=base64:' .env; then
