@@ -107,3 +107,64 @@
         @apply text-xs font-semibold tracking-[0.2em] text-brand-500 uppercase;
     }
 }
+
+/* Logo animada (components/emblem) */
+@layer components {
+    .emblem-gun {
+        transform-origin: 13% 40.5%;
+        animation: emblem-gun 2.4s ease-in-out infinite;
+    }
+    .emblem-polisher {
+        animation: emblem-polisher 0.16s linear infinite;
+    }
+    .emblem-jet {
+        animation: emblem-jet 0.55s linear infinite;
+    }
+    .emblem-drop {
+        opacity: 0;
+        animation: emblem-drop 1.4s ease-out infinite;
+    }
+    .emblem-pad-glint {
+        animation: emblem-pad 0.7s linear infinite;
+    }
+    .emblem-bubble {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: emblem-bubble 4s ease-in infinite;
+    }
+
+    @keyframes emblem-gun {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(-1.2deg); }
+    }
+    @keyframes emblem-polisher {
+        0%, 100% { transform: translate(0, 0); }
+        25% { transform: translate(0.6px, -0.4px); }
+        50% { transform: translate(-0.4px, 0.5px); }
+        75% { transform: translate(0.5px, 0.3px); }
+    }
+    @keyframes emblem-jet {
+        from { stroke-dashoffset: 36; }
+        to { stroke-dashoffset: 0; }
+    }
+    @keyframes emblem-drop {
+        0% { opacity: 0; transform: translate(0, 0); }
+        15% { opacity: 1; }
+        100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 14px)); }
+    }
+    @keyframes emblem-pad {
+        from { transform: translateX(0); }
+        to { transform: translateX(96px); }
+    }
+    @keyframes emblem-bubble {
+        0% { opacity: 0; transform: translate(0, 6px) scale(0.4); }
+        15% { opacity: 1; transform: translate(0, 0) scale(1); }
+        80% { opacity: 0.9; }
+        100% { opacity: 0; transform: translate(var(--drift), -64px) scale(1.15); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .emblem-gun, .emblem-polisher, .emblem-jet, .emblem-drop, .emblem-pad-glint, .emblem-bubble { animation: none; }
+    }
+}
