@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -7,6 +8,25 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Usado no deploy: deixa o admin (ADMIN_EMAIL) com a senha de ADMIN_PASSWORD, criando se preciso.
+Artisan::command('admin:sincronizar', function () {
+    $email = env('ADMIN_EMAIL', 'admin@frestetica.local');
+    $password = env('ADMIN_PASSWORD');
+
+    if (! $password) {
+        $this->info('ADMIN_PASSWORD não definida: a senha do admin não foi alterada.');
+
+        return;
+    }
+
+    $user = User::firstOrNew(['email' => $email]);
+    $user->name ??= 'Administrador';
+    $user->password = $password;
+    $user->save();
+
+    $this->info("Admin {$email} usando a senha de ADMIN_PASSWORD.");
+})->purpose('Aplica ADMIN_PASSWORD ao admin');
 
 // Resumo da agenda de amanhã para o dono, toda noite.
 // Em produção, rode o agendador do Laravel (veja o README).

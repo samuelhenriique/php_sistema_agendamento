@@ -146,6 +146,15 @@ Todo dia, às 10h, os clientes com horário no dia seguinte que informaram e-mai
 
 O site consulta o Google no máximo a cada 12 horas e mostra até 5 avaliações. Se a API falhar, usa o último resultado salvo.
 
+## Deploy no Railway
+
+O projeto já vem configurado para o Railway (`railway.json` e `scripts/railway-start.sh`). Basta conectar o repositório e gerar um domínio.
+
+- **Demonstração (padrão):** a cada deploy o banco SQLite é recriado com os dados de exemplo.
+- **Produção:** monte um volume em `/data` e defina `DATA_DIR=/data`. O banco, as fotos da galeria e a chave do app ficam no volume; os dados de exemplo só entram na primeira vez; o agendador (lembretes e resumo diário) roda junto.
+
+Em qualquer modo, `ADMIN_EMAIL` e `ADMIN_PASSWORD` definem o acesso ao painel (aplicados a cada deploy pelo comando `admin:sincronizar`). Para os e-mails, configure as variáveis `MAIL_*` de um SMTP (o Brevo tem plano grátis).
+
 ## Testes
 
 ```bash
