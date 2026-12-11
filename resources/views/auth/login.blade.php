@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
+    <link rel="icon" type="image/webp" href="{{ asset('images/logo-128.webp') }}">
     <title>Entrar · {{ config('business.name') }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])

@@ -10,6 +10,9 @@ const monthDay = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'shor
 const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
 const monthYear = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
 
+// Momento em que a página carregou: base para avançar a hora enviada pelo servidor.
+const loadedAt = Date.now();
+
 const toIso = (d) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -50,14 +53,17 @@ export default (config) => ({
     slots: [],
     closed: false,
     loadingSlots: false,
+    autoPicking: false,
+    clock: Date.now(),
     slotsError: '',
     stepError: '',
     submitting: false,
     inView: false,
 
     init() {
-        // "Hoje" vem do servidor (fuso da loja), não do relógio do celular.
+        // 'Hoje' vem do servidor (fuso da loja), não do relógio do celular.
         this.today = config.today ? fromIso(config.today) : new Date(new Date().setHours(0, 0, 0, 0));
+        setInterval(() => (this.clock = Date.now()), 60000);
         this.maxDate = addDays(this.today, config.maxDaysAhead);
         const anchor = this.date && this.isPickable(fromIso(this.date)) ? fromIso(this.date) : this.today;
         this.weekStart = mondayOf(anchor);
@@ -124,7 +130,8 @@ export default (config) => ({
     },
 
     /** Vindo de um atalho do topo: marca o serviço e volta ao passo 1. */
-    preselect(id) {
+    preselect(id, size) {
+        if (size && !this.size) this.size = size;
         if (!this.isSelected(id)) this.selected = [...this.selected, id];
         this.stepError = '';
         this.step = 1;
@@ -165,7 +172,24 @@ export default (config) => ({
     // --- Data e horário ---------------------------------------------------
     /** Dia pode ser escolhido: não passou, dentro do limite e a loja abre. */
     isPickable(d) {
+        if (toIso(d) === toIso(this.today) && !this.todayHasTime) return false;
         return d >= this.today && d <= this.maxDate && Boolean(this.hours[d.getDay()]) && !this.closedDates[toIso(d)];
+    },
+
+    /**
+     * Ainda cabe um serviço hoje? Mesma regra da agenda no servidor: o primeiro horário
+     * depois da antecedência mínima precisa terminar até o fechamento.
+     */
+    get todayHasTime() {
+        const window = this.hours[this.today.getDay()];
+        if (!window) return false;
+        const toMin = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+        const [open, close] = window.map(toMin);
+        const step = config.slotInterval || 30;
+        const now = (config.nowMinutes ?? 0) + (this.clock - loadedAt) / 60000;
+        const earliest = Math.max(open, now + (config.minNotice ?? 0));
+        const firstStart = open + Math.ceil((earliest - open) / step) * step;
+        return firstStart + Math.max(this.duration, step) <= close;
     },
 
     dayInfo(d) {
@@ -181,6 +205,34 @@ export default (config) => ({
         };
     },
 
+    /** Próximos dias em que a loja abre (para escolher o dia automaticamente). */
+    get upcoming() {
+        const days = [];
+        for (let d = this.today; d <= this.maxDate && days.length < 14; d = addDays(d, 1)) {
+            if (this.isPickable(d)) days.push(toIso(d));
+        }
+        return days;
+    },
+
+    /** Ao chegar no passo 2 sem data: marca o primeiro dia com horário livre. */
+    async autoPickDate() {
+        if (this.date || !this.selected.length) return;
+        // Mantém o esqueleto de carregamento estável enquanto testa os dias.
+        this.autoPicking = true;
+        try {
+            for (const iso of this.upcoming.slice(0, 7)) {
+                this.weekStart = mondayOf(fromIso(iso));
+                this.date = iso;
+                this.time = '';
+                await this.loadSlots();
+                if (this.date !== iso) return; // a pessoa escolheu outro dia no meio
+                if (!this.closed && this.availableCount > 0) break;
+            }
+        } finally {
+            this.autoPicking = false;
+        }
+    },
+
     // Semana (segunda a domingo) ---------------------------------------------
     get week() {
         return Array.from({ length: 7 }, (_, i) => this.dayInfo(addDays(this.weekStart, i)));
@@ -190,6 +242,11 @@ export default (config) => ({
         const end = addDays(this.weekStart, 6);
         if (toIso(this.weekStart) === toIso(mondayOf(this.today))) return 'Esta semana';
         if (toIso(this.weekStart) === toIso(addDays(mondayOf(this.today), 7))) return 'Próxima semana';
+        return `${this.weekStart.getDate()} a ${monthDay.format(end).replace('.', '').replace(' de ', ' ')}`;
+    },
+
+    get weekRange() {
+        const end = addDays(this.weekStart, 6);
         return `${this.weekStart.getDate()} a ${monthDay.format(end).replace('.', '').replace(' de ', ' ')}`;
     },
 
@@ -348,6 +405,7 @@ export default (config) => ({
 
         this.step++;
         this.scrollTop();
+        if (this.step === 2) this.autoPickDate();
     },
 
     back() {

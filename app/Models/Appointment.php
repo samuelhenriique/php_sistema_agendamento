@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  * @property Carbon $starts_at
  * @property Carbon $ends_at
  */
-#[Fillable(['code', 'customer_id', 'vehicle_id', 'vehicle_size', 'starts_at', 'ends_at', 'status', 'source', 'total_cents', 'payment_method', 'pickup', 'delivery_zone_id', 'delivery_fee_cents', 'duration_minutes', 'address', 'notes', 'canceled_at'])]
+#[Fillable(['code', 'customer_id', 'vehicle_id', 'vehicle_size', 'starts_at', 'ends_at', 'status', 'source', 'total_cents', 'payment_method', 'pickup', 'delivery_zone_id', 'delivery_fee_cents', 'duration_minutes', 'address', 'notes', 'canceled_at', 'reminded_at', 'customer_confirmed_at'])]
 class Appointment extends Model
 {
     protected function casts(): array
@@ -27,6 +27,8 @@ class Appointment extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'canceled_at' => 'datetime',
+            'reminded_at' => 'datetime',
+            'customer_confirmed_at' => 'datetime',
             'status' => AppointmentStatus::class,
             'total_cents' => 'integer',
             'pickup' => 'boolean',
@@ -122,6 +124,42 @@ class Appointment extends Model
         return $this->services->pluck('name')->join(', ', ' e ');
     }
 
+    /** Ainda vai acontecer e ocupa a agenda (pendente ou confirmado). */
+    public function isUpcoming(): bool
+    {
+        return in_array($this->status, [AppointmentStatus::Pending, AppointmentStatus::Confirmed], true)
+            && $this->starts_at->isFuture();
+    }
+
+    public function canBeConfirmedByCustomer(): bool
+    {
+        return $this->isUpcoming() && ! $this->customer_confirmed_at;
+    }
+
+    /** Agendamentos ativos de um dia que ainda não receberam lembrete. */
+    public function scopeNeedingReminder(Builder $query, Carbon $date): void
+    {
+        $query->onDate($date)
+            ->whereIn('status', [AppointmentStatus::Pending->value, AppointmentStatus::Confirmed->value])
+            ->whereNull('reminded_at');
+    }
+
+    /** Lembrete do dia anterior, com o link para confirmar ou cancelar. */
+    public function reminderMessage(): string
+    {
+        $first = Str::before(trim($this->customer->name), ' ');
+        $when = $this->starts_at->isTomorrow() ? 'amanhã, ' : '';
+
+        return "Olá, {$first}! Aqui é da ".config('business.name').". Passando para lembrar do seu horário {$when}"
+            .$this->starts_at->translatedFormat('l (d/m)').' às '.$this->starts_at->format('H:i').': '.$this->serviceNames().'.'
+            .($this->pickup ? ' Vamos buscar o carro no endereço combinado.' : '')
+            ."
+
+Confirme ou cancele por aqui: ".route('booking.show', $this)
+            ."
+
+Até lá!";
+    }
     /** Mensagem pronta para o cliente enviar ao WhatsApp da loja. */
     public function whatsappMessage(): string
     {

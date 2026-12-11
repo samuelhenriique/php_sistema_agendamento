@@ -24,6 +24,15 @@
     --color-ink-800: #1a1f27;
     --color-ink-900: #11151b;
     --color-ink-950: #0a0d11;
+
+    /* Faixa "Mais procurados" no celular: corre sem parar (a lista vem duplicada) */
+    --animate-marquee: marquee 18s linear infinite;
+
+    @keyframes marquee {
+        to {
+            transform: translateX(-50%);
+        }
+    }
 }
 
 @layer base {

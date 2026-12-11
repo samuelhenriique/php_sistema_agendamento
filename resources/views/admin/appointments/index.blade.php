@@ -55,7 +55,7 @@
                         <tr class="cursor-pointer hover:bg-zinc-50" onclick="window.location='{{ route('admin.appointments.show', $a) }}'">
                             <td class="px-5 py-3.5 whitespace-nowrap">
                                 <p class="font-medium text-zinc-900">{{ $a->starts_at->format('d/m/Y') }}</p>
-                                <p class="text-xs text-zinc-500">{{ $a->starts_at->format('H:i') }} – {{ $a->ends_at->format('H:i') }}</p>
+                                <p class="text-xs text-zinc-500">{{ $a->starts_at->format('H:i') }} - {{ $a->ends_at->format('H:i') }}</p>
                             </td>
                             <td class="px-5 py-3.5">
                                 <a href="{{ route('admin.appointments.show', $a) }}" class="font-medium text-zinc-900 hover:text-brand-700">{{ $a->customer->name }}</a>

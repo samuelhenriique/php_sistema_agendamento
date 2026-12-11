@@ -79,6 +79,15 @@ class AppointmentController extends Controller
         return back()->with('status', "Status alterado para \"{$status->label()}\".");
     }
 
+    /** Marca o lembrete como enviado e abre o WhatsApp do cliente com a mensagem pronta. */
+    public function remind(Appointment $appointment): RedirectResponse
+    {
+        $appointment->loadMissing(['customer', 'services']);
+        $appointment->update(['reminded_at' => now()]);
+
+        return redirect()->away($appointment->customer->whatsappUrl($appointment->reminderMessage()));
+    }
+
     public function create(Request $request): View
     {
         $services = Service::active()->ordered()->get();

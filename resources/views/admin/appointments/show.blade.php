@@ -13,6 +13,17 @@
                         <p class="text-sm text-zinc-500">{{ $appointment->starts_at->format('H:i') }} – {{ $appointment->ends_at->format('H:i') }} · {{ $appointment->durationLabel() }}</p>
                     </div>
                     <x-status-badge :status="$appointment->status" class="text-sm"/>
+                    @if ($appointment->isUpcoming())
+                        <div class="flex flex-wrap items-center gap-2">
+                            <x-reminder-badge :appointment="$appointment"/>
+                            @unless ($appointment->customer_confirmed_at)
+                                <form method="POST" action="{{ route('admin.appointments.remind', $appointment) }}" target="_blank" x-data @submit="setTimeout(() => location.reload(), 800)">
+                                    @csrf
+                                    <button class="btn btn-sm bg-[#25D366] text-white hover:bg-[#1ebe5b]"><x-brand name="whatsapp" class="size-4"/> Lembrar no WhatsApp</button>
+                                </form>
+                            @endunless
+                        </div>
+                    @endif
                 </div>
                 <div class="divide-y divide-zinc-100">
                     @foreach ($appointment->services as $s)
@@ -122,7 +133,7 @@
                 </dl>
                 @php($msg = 'Olá, '.\Illuminate\Support\Str::before($customer->name, ' ').'! Aqui é da '.config('business.name').'. Passando para confirmar seu horário '.$appointment->starts_at->translatedFormat('l, d/m \à\s H:i').' ('.$appointment->serviceNames().'). Podemos confirmar?')
                 <a href="{{ $customer->whatsappUrl($msg) }}" target="_blank" rel="noopener" class="btn mt-5 w-full bg-emerald-500 text-white hover:bg-emerald-600">
-                    <x-icon name="whatsapp" class="size-5"/> Chamar no WhatsApp
+                    <x-brand name="whatsapp" class="size-5"/> Chamar no WhatsApp
                 </a>
                 @if ($appointment->status === \App\Enums\AppointmentStatus::Completed && \App\Services\GoogleReviews::reviewUrl())
                     <a href="{{ $customer->whatsappUrl($appointment->reviewRequestMessage()) }}" target="_blank" rel="noopener" class="btn-ghost mt-3 w-full">

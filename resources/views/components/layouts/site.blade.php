@@ -7,7 +7,7 @@
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('business.name') }}</title>
     <meta name="description" content="Lavação e estética automotiva: lavagem, higienização, polimento e vitrificação. Agende online em poucos cliques.">
     <meta name="theme-color" content="#0a0d11">
-    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo.jpg') }}">
+    <link rel="icon" type="image/webp" href="{{ asset('images/logo-128.webp') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo.jpg') }}">
     <meta property="og:title" content="{{ config('business.name') }}">
     <meta property="og:description" content="Lavação e estética automotiva. Agende online em poucos cliques.">
@@ -16,8 +16,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white">
-    @php($whats = 'https://wa.me/'.config('business.whatsapp'))
-    @php($insta = 'https://www.instagram.com/'.config('business.instagram').'/')
+    @php $whats = 'https://wa.me/'.config('business.whatsapp'); @endphp
+    @php $insta = 'https://www.instagram.com/'.config('business.instagram').'/'; @endphp
 
     <header x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = window.scrollY > 20"
             :class="scrolled || open ? 'bg-ink-950/90 backdrop-blur-lg ring-1 ring-white/5' : 'bg-transparent'"
@@ -57,60 +57,121 @@
         {{ $slot }}
     </main>
 
-    <footer id="contato" class="bg-ink-950 text-zinc-400">
-        <div class="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="lg:col-span-2">
-                <div class="flex items-center gap-2.5 text-white">
-                    <x-logo class="size-11"/>
-                    <span class="font-display font-semibold">{{ config('business.name') }}</span>
+    @php
+        $status = app(\App\Services\Availability::class)->openStatus();
+        $today = now()->dayOfWeek;
+        $todayRow = $today === 0 ? 0 : ($today === 6 ? 6 : 1);
+        $phoneLabel = preg_replace('/^55(\d{2})(\d{5})(\d{4})$/', '($1) $2-$3', config('business.whatsapp'));
+    @endphp
+    <footer id="contato" class="relative overflow-hidden bg-ink-950 text-zinc-400">
+        <div class="pointer-events-none absolute -top-40 left-1/2 h-80 w-[48rem] -translate-x-1/2 rounded-full bg-brand-600/10 blur-3xl"></div>
+
+        <div class="relative mx-auto max-w-6xl px-5 pt-16 sm:pt-20">
+            {{-- Chamada --}}
+            <div class="flex flex-col gap-6 rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-8 text-white shadow-2xl shadow-brand-900/40 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h2 class="font-display text-2xl font-semibold sm:text-3xl">Bora deixar seu carro brilhando?</h2>
+                    <p class="mt-2 text-brand-100">Agende online em poucos cliques ou chame a gente no WhatsApp.</p>
+                    <a href="{{ $insta }}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"><x-icon name="instagram" class="size-4"/> Veja o antes e depois no {{ '@'.config('business.instagram') }}</a>
                 </div>
-                <p class="mt-4 max-w-sm text-sm leading-relaxed">Lavação e estética automotiva. {{ config('business.tagline') }}.</p>
-                <div class="mt-6 flex gap-3">
-                    <a href="{{ $whats }}" target="_blank" rel="noopener" class="grid size-10 place-items-center rounded-xl bg-white/5 text-white hover:bg-white/10" aria-label="WhatsApp"><x-icon name="whatsapp"/></a>
-                    <a href="{{ $insta }}" target="_blank" rel="noopener" class="grid size-10 place-items-center rounded-xl bg-white/5 text-white hover:bg-white/10" aria-label="Instagram"><x-icon name="instagram"/></a>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <a href="{{ route('home') }}#agendar" class="btn bg-white text-ink-950 hover:bg-brand-50"><x-icon name="calendar" class="size-4"/> Agendar horário</a>
+                    <a href="{{ $whats }}" target="_blank" rel="noopener" class="btn bg-white/10 text-white ring-1 ring-white/25 ring-inset hover:bg-white/15"><x-brand name="whatsapp" class="size-4"/> WhatsApp</a>
                 </div>
             </div>
 
-            <div>
-                <h3 class="text-sm font-semibold text-white">Contato</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    <li><a href="{{ $whats }}" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-white"><x-icon name="phone" class="size-4"/> {{ preg_replace('/^55(\d{2})(\d{5})(\d{4})$/', '($1) $2-$3', config('business.whatsapp')) }}</a></li>
-                    <li><a href="{{ $insta }}" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-white"><x-icon name="instagram" class="size-4"/> {{ '@'.config('business.instagram') }}</a></li>
-                    @if (config('business.address'))
-                        <li class="flex items-start gap-2"><x-icon name="map-pin" class="mt-0.5 size-4 shrink-0"/> {{ config('business.address') }}{{ config('business.city') ? ' · '.config('business.city') : '' }}</li>
-                    @endif
-                </ul>
-            </div>
+            <div class="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+                {{-- Marca --}}
+                <div class="lg:col-span-3">
+                    <a href="{{ route('home') }}" class="flex items-center gap-3 text-white">
+                        <x-logo class="size-12"/>
+                        <span class="leading-tight"><span class="block font-display font-bold tracking-wide italic">FR <span class="text-brand-400">ESTÉTICA</span></span><span class="block text-xs text-zinc-500">Lavação e estética automotiva</span></span>
+                    </a>
+                    <p class="mt-5 max-w-xs text-sm leading-relaxed">{{ config('business.tagline') }}. Produtos profissionais e atenção em cada etapa.</p>
+                    <div class="mt-6 flex gap-2">
+                        <a href="{{ $whats }}" target="_blank" rel="noopener" class="grid size-10 place-items-center rounded-full bg-white/5 text-zinc-300 ring-1 ring-white/10 transition hover:bg-[#25D366] hover:text-white hover:ring-transparent" aria-label="WhatsApp"><x-brand name="whatsapp" class="size-[18px]"/></a>
+                        <a href="{{ $insta }}" target="_blank" rel="noopener" class="grid size-10 place-items-center rounded-full bg-white/5 text-zinc-300 ring-1 ring-white/10 transition hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-500 hover:to-purple-600 hover:text-white hover:ring-transparent" aria-label="Instagram"><x-icon name="instagram" class="size-[18px]"/></a>
+                    </div>
+                </div>
 
-            <div>
-                <h3 class="text-sm font-semibold text-white">Horários</h3>
-                <ul class="mt-4 space-y-2 text-sm">
-                    @foreach ([1 => 'Segunda a sexta', 6 => 'Sábado', 0 => 'Domingo'] as $day => $label)
-                        @php($h = config('business.hours')[$day])
-                        <li class="flex justify-between gap-4"><span>{{ $label }}</span><span class="text-zinc-300">{{ $h ? str_replace(':00', 'h', $h[0]).' às '.str_replace(':00', 'h', $h[1]) : 'Fechado' }}</span></li>
-                    @endforeach
-                </ul>
-                <h3 class="mt-8 text-sm font-semibold text-white">Pagamento</h3>
-                <ul class="mt-4 flex flex-wrap gap-2 text-sm">
-                    @foreach (config('business.payment_methods') as $method)
-                        <li class="flex items-center gap-1.5 rounded-lg bg-white/5 px-3 py-1.5 text-zinc-300"><x-icon :name="$method['icon']" class="size-4 text-brand-400"/> {{ $method['label'] }}</li>
-                    @endforeach
-                </ul>
-                <p class="mt-2 text-xs">{{ config('business.payment_note') }}</p>
+                {{-- Contato --}}
+                <div class="lg:col-span-3">
+                    <h3 class="text-xs font-semibold tracking-[0.15em] text-zinc-500 uppercase">Fale com a gente</h3>
+                    <ul class="mt-5 space-y-4 text-sm">
+                        <li>
+                            <a href="{{ $whats }}" target="_blank" rel="noopener" class="group flex items-center gap-3">
+                                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-[#25D366]"><x-brand name="whatsapp" class="size-4"/></span>
+                                <span><span class="block text-xs text-zinc-500">WhatsApp</span><span class="text-zinc-200 group-hover:text-white">{{ $phoneLabel }}</span></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ $insta }}" target="_blank" rel="noopener" class="group flex items-center gap-3">
+                                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-pink-400"><x-icon name="instagram" class="size-4"/></span>
+                                <span><span class="block text-xs text-zinc-500">Instagram</span><span class="text-zinc-200 group-hover:text-white">{{ '@'.config('business.instagram') }}</span></span>
+                            </a>
+                        </li>
+                        @if (config('business.address'))
+                            <li class="flex items-center gap-3">
+                                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-brand-400"><x-icon name="map-pin" class="size-4"/></span>
+                                <span><span class="block text-xs text-zinc-500">Endereço</span><span class="text-zinc-200">{{ config('business.address') }}{{ config('business.city') ? ' · '.config('business.city') : '' }}</span></span>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+
+                {{-- Horários --}}
+                <div class="lg:col-span-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="text-xs font-semibold tracking-[0.15em] text-zinc-500 uppercase">Horários</h3>
+                        <span @class([
+                            'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                            'bg-emerald-500/10 text-emerald-400' => $status['open'],
+                            'bg-white/5 text-zinc-400' => ! $status['open'],
+                        ])>
+                            <span @class(['size-1.5 rounded-full', 'bg-emerald-400' => $status['open'], 'bg-zinc-500' => ! $status['open']])></span>
+                            {{ $status['open'] ? 'Aberto' : 'Fechado' }}
+                        </span>
+                    </div>
+                    <ul class="mt-5 space-y-1 text-sm">
+                        @foreach ([1 => 'Segunda a sexta', 6 => 'Sábado', 0 => 'Domingo'] as $day => $label)
+                            @php $h = config('business.hours')[$day]; @endphp
+                            <li @class(['flex justify-between gap-4 rounded-lg px-3 py-2', 'bg-white/5 text-white' => $day === $todayRow])>
+                                <span>{{ $label }}</span>
+                                <span @class(['tabular-nums', 'text-zinc-200' => $h, 'text-zinc-500' => ! $h])>{{ $h ? str_replace(':00', 'h', $h[0]).' – '.str_replace(':00', 'h', $h[1]) : 'Fechado' }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                {{-- Pagamento --}}
+                <div class="lg:col-span-3">
+                    <h3 class="text-xs font-semibold tracking-[0.15em] text-zinc-500 uppercase">Pagamento</h3>
+                    <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                        @foreach (config('business.payment_methods') as $value => $method)
+                            <x-payment-logo :method="$value" size="sm" tone="dark"/>
+                        @endforeach
+                    </div>
+                    <p class="mt-3 text-xs leading-relaxed text-zinc-500">{{ config('business.payment_note') }}</p>
+                </div>
             </div>
         </div>
-        <div class="border-t border-white/5">
-            <div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs sm:flex-row sm:justify-between">
+
+        <div class="relative border-t border-white/5">
+            <div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
                 <p>© {{ date('Y') }} {{ config('business.name') }}. Todos os direitos reservados.</p>
-                <a href="{{ route('login') }}" class="hover:text-white">Área do administrador</a>
+                <a href="{{ route('login') }}" class="hover:text-zinc-300">Área do administrador</a>
             </div>
         </div>
     </footer>
 
     {{-- Desktop: WhatsApp flutuante --}}
     <a href="{{ $whats }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
-       class="fixed right-5 bottom-5 z-40 hidden size-14 place-items-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/30 transition hover:scale-105 lg:grid">
-        <x-icon name="whatsapp" class="size-7"/>
+       class="group fixed right-6 bottom-6 z-40 hidden items-center lg:flex">
+        <span class="pointer-events-none mr-3 translate-x-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-800 opacity-0 shadow-lg ring-1 ring-zinc-200 transition group-hover:translate-x-0 group-hover:opacity-100">Fale com a gente</span>
+        <span class="relative grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 transition group-hover:scale-105">
+            <span class="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-20 [animation-duration:2.5s]"></span>
+            <x-brand name="whatsapp" class="relative size-7"/>
+        </span>
     </a>
 
     {{-- Celular: barra fixa com WhatsApp + Agendar (some dentro do agendamento, que tem a própria barra) --}}
@@ -122,14 +183,14 @@
              class="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink-950/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
             <div class="mx-auto flex max-w-xl gap-3">
                 <a href="{{ $whats }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
-                   class="grid size-12 shrink-0 place-items-center rounded-xl bg-emerald-500 text-white"><x-icon name="whatsapp" class="size-6"/></a>
+                   class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#25D366] text-white"><x-brand name="whatsapp" class="size-6"/></a>
                 <a href="{{ route('home') }}#agendar" class="btn-primary h-12 flex-1 text-base"><x-icon name="calendar" class="size-5"/> Agendar horário</a>
             </div>
         </div>
     @else
         <a href="{{ $whats }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
-           class="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/30 lg:hidden">
-            <x-icon name="whatsapp" class="size-7"/>
+           class="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 lg:hidden">
+            <x-brand name="whatsapp" class="size-7"/>
         </a>
     @endif
 </body>

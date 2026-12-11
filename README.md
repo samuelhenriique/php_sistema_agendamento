@@ -38,7 +38,7 @@ Site e sistema de agendamento online da [FR Lavação & Estética](https://www.i
 
 ```
 app/
-  Console/Commands/     agenda:resumo, google:place
+  Console/Commands/     agenda:resumo, lembretes:enviar, google:place
   Enums/                status do agendamento
   Http/Controllers/     site (Home, Booking, Availability) e Admin/
   Http/Requests/        validações
@@ -108,6 +108,7 @@ Os dados da loja ficam em `config/business.php` e no `.env`.
 | Perfil e avaliações do Google | `BUSINESS_GOOGLE_URL`, `BUSINESS_GOOGLE_PLACE_ID`, `GOOGLE_PLACES_API_KEY` |
 | E-mail que recebe os avisos | `BUSINESS_NOTIFY_EMAIL` (padrão: `ADMIN_EMAIL`) |
 | Horário do resumo diário | `BUSINESS_DAILY_AGENDA_AT` |
+| Horário do lembrete aos clientes | `BUSINESS_REMINDERS_AT` (padrão: 10:00) |
 | Regras da agenda | `slot_interval`, `min_notice`, `max_days_ahead`, `cancel_notice`, `pickup_buffer` |
 
 Preços, serviços, bloqueios, galeria, depoimentos e bairros são editados pelo painel.
@@ -125,13 +126,17 @@ MAIL_PASSWORD=senha-de-app
 MAIL_FROM_ADDRESS=sua-conta@gmail.com
 ```
 
-O resumo diário usa o agendador do Laravel. No servidor, adicione ao cron:
+O resumo diário e o lembrete aos clientes usam o agendador do Laravel. No servidor, adicione ao cron:
 
 ```
 * * * * * cd /caminho/do/projeto && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 Para enviar na hora: `php artisan agenda:resumo` (amanhã) ou `php artisan agenda:resumo --today`.
+
+### Lembrete do dia anterior
+
+Todo dia, às 10h, os clientes com horário no dia seguinte que informaram e-mail recebem um lembrete com o link para **confirmar presença** ou cancelar (`php artisan lembretes:enviar` envia na hora). Quem não informou e-mail aparece no painel, em "Lembretes de amanhã", com o botão **Lembrar no WhatsApp**, que abre a conversa com a mensagem pronta. Quando o cliente confirma, o dono recebe um aviso e o agendamento aparece como "Confirmou presença".
 
 ### Avaliações do Google
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppointmentStatus;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Appointment;
 use App\Services\BookingService;
@@ -38,5 +39,19 @@ class BookingController extends Controller
         OwnerNotifier::appointment($appointment, 'canceled');
 
         return back()->with('status', 'Agendamento cancelado.');
+    }
+
+    /** Cliente confirma presença pelo link (vem no lembrete do dia anterior). */
+    public function confirm(Appointment $appointment): RedirectResponse
+    {
+        abort_unless($appointment->canBeConfirmedByCustomer(), 403, 'Este agendamento não pode mais ser confirmado pelo site.');
+
+        $appointment->update([
+            'customer_confirmed_at' => now(),
+            'status' => AppointmentStatus::Confirmed,
+        ]);
+        OwnerNotifier::appointment($appointment, 'confirmed');
+
+        return back()->with('status', 'Presença confirmada. Até lá!');
     }
 }

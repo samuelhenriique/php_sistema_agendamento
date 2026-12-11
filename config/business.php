@@ -66,6 +66,12 @@ return [
     'notify_email' => env('BUSINESS_NOTIFY_EMAIL') ?: env('ADMIN_EMAIL'),
     'daily_agenda_at' => env('BUSINESS_DAILY_AGENDA_AT', '19:00'),
 
+    // Lembrete aos clientes com horário no dia seguinte (por e-mail, para quem informou).
+    'reminders_at' => env('BUSINESS_REMINDERS_AT', '10:00'),
+
+    // Painel > Números: cliente "sumido" depois de quantos dias sem vir.
+    'lapsed_after_days' => 60,
+
     // Minutos extras reservados na agenda quando o cliente pede leva e traz.
     'pickup_buffer' => 30,
 

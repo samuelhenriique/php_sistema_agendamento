@@ -10,13 +10,11 @@ Nenhum carro agendado. Dia livre para encaixes!
 | Hora | Cliente | Carro | Serviços | Total |
 |:--|:--|:--|:--|--:|
 @foreach ($appointments as $a)
-| {{ $a->starts_at->format('H:i') }} | {{ $a->customer->name }}{{ $a->status === \App\Enums\AppointmentStatus::Pending ? ' ⚠️' : '' }} | {{ $a->vehicle->model }} | {{ $a->serviceNames() }}{{ $a->pickup ? ' · leva e traz' : '' }} | {{ $a->totalLabel() }} |
+| {{ $a->starts_at->format('H:i') }} | {{ $a->customer->name }}{{ $a->customer_confirmed_at ? ' ✅' : ($a->status === \App\Enums\AppointmentStatus::Pending ? ' ⚠️' : '') }} | {{ $a->vehicle->model }} | {{ $a->serviceNames() }}{{ $a->pickup ? ' · leva e traz' : '' }} | {{ $a->totalLabel() }} |
 @endforeach
 </x-mail::table>
 
-@if ($appointments->contains(fn ($a) => $a->status === \App\Enums\AppointmentStatus::Pending))
-⚠️ = ainda pendente de confirmação.
-@endif
+✅ = cliente confirmou presença pelo site @if ($appointments->contains(fn ($a) => $a->status === \App\Enums\AppointmentStatus::Pending)) · ⚠️ = ainda pendente de confirmação @endif
 @endif
 
 <x-mail::button :url="route('admin.appointments.index', ['date' => $date->toDateString()])">

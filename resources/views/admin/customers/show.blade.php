@@ -19,7 +19,7 @@
                     <div class="flex justify-between gap-3"><dt class="text-zinc-500">Serviços concluídos</dt><dd class="text-zinc-800">{{ $completed->count() }}</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-zinc-500">Total gasto</dt><dd class="font-semibold text-zinc-900">{{ \App\Support\Money::format($completed->sum('total_cents')) }}</dd></div>
                 </dl>
-                <a href="{{ $customer->whatsappUrl() }}" target="_blank" rel="noopener" class="btn mt-5 w-full bg-emerald-500 text-white hover:bg-emerald-600"><x-icon name="whatsapp" class="size-5"/> WhatsApp</a>
+                <a href="{{ $customer->whatsappUrl() }}" target="_blank" rel="noopener" class="btn mt-5 w-full bg-emerald-500 text-white hover:bg-emerald-600"><x-brand name="whatsapp" class="size-5"/> WhatsApp</a>
             </section>
 
             <section class="card p-6">

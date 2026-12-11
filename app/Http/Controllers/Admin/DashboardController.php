@@ -28,8 +28,17 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
+        // Agendamentos de amanhã: situação do lembrete e da confirmação de presença.
+        $reminders = Appointment::query()
+            ->with(['customer', 'services'])
+            ->onDate(today()->addDay())
+            ->whereIn('status', [AppointmentStatus::Pending->value, AppointmentStatus::Confirmed->value])
+            ->orderBy('starts_at')
+            ->get();
+
         return view('admin.dashboard', [
             'today' => $today,
+            'reminders' => $reminders,
             'upcoming' => $upcoming,
             'stats' => [
                 'today_count' => $today->filter(fn ($a) => $a->status->blocksSchedule())->count(),

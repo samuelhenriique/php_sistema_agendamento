@@ -17,7 +17,7 @@ use function Illuminate\Support\defer;
  */
 class OwnerNotifier
 {
-    /** @param  'booked'|'canceled'  $event */
+    /** @param  'booked'|'confirmed'|'canceled'  $event */
     public static function appointment(Appointment $appointment, string $event): void
     {
         if (blank($to = config('business.notify_email'))) {

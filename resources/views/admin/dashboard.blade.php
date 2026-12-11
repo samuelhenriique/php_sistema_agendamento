@@ -26,6 +26,32 @@
         @endforeach
     </div>
 
+    {{-- Lembretes de amanhã: quem tem e-mail recebe sozinho; aqui o dono manda pelo WhatsApp --}}
+    @if ($reminders->isNotEmpty())
+        <section class="card mt-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 px-6 py-4">
+                <h2 class="font-semibold text-zinc-900">Lembretes de amanhã <span class="font-normal text-zinc-500 first-letter:uppercase">· {{ today()->addDay()->translatedFormat('l, d/m') }}</span></h2>
+                <p class="text-xs text-zinc-500">{{ $reminders->whereNotNull('customer_confirmed_at')->count() }} de {{ $reminders->count() }} confirmaram presença</p>
+            </div>
+            @foreach ($reminders as $a)
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-zinc-100 px-6 py-3.5 last:border-0">
+                    <p class="w-14 shrink-0 font-display font-semibold text-zinc-900">{{ $a->starts_at->format('H:i') }}</p>
+                    <div class="min-w-0 flex-1">
+                        <a href="{{ route('admin.appointments.show', $a) }}" class="font-medium text-zinc-900 hover:text-brand-700">{{ $a->customer->name }}</a>
+                        <p class="truncate text-xs text-zinc-500">{{ $a->serviceNames() }}</p>
+                    </div>
+                    <x-reminder-badge :appointment="$a"/>
+                    @unless ($a->customer_confirmed_at)
+                        <form method="POST" action="{{ route('admin.appointments.remind', $a) }}" target="_blank" x-data @submit="setTimeout(() => location.reload(), 800)">
+                            @csrf
+                            <button class="btn btn-sm bg-[#25D366] text-white hover:bg-[#1ebe5b]"><x-brand name="whatsapp" class="size-4"/> {{ $a->reminded_at ? 'Lembrar de novo' : 'Lembrar no WhatsApp' }}</button>
+                        </form>
+                    @endunless
+                </div>
+            @endforeach
+        </section>
+    @endif
+
     <div class="mt-8 grid gap-6 xl:grid-cols-[1fr_380px]">
         <section class="card">
             <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4">

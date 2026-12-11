@@ -13,6 +13,7 @@ Route::get('/horarios', AvailabilityController::class)->middleware('throttle:60,
 Route::post('/agendar', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');
 Route::get('/agendamento/{appointment}', [BookingController::class, 'show'])->name('booking.show');
 Route::post('/agendamento/{appointment}/cancelar', [BookingController::class, 'cancel'])->name('booking.cancel');
+Route::post('/agendamento/{appointment}/confirmar', [BookingController::class, 'confirm'])->middleware('throttle:10,1')->name('booking.confirm');
 
 // Autenticação do painel
 Route::middleware('guest')->group(function () {
@@ -24,6 +25,7 @@ Route::post('/admin/logout', [LoginController::class, 'destroy'])->middleware('a
 // Painel administrativo
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
+    Route::get('/numeros', Admin\InsightsController::class)->name('insights');
 
     Route::get('/agendamentos', [Admin\AppointmentController::class, 'index'])->name('appointments.index');
     Route::get('/agendamentos/novo', [Admin\AppointmentController::class, 'create'])->name('appointments.create');
@@ -32,6 +34,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/agendamentos/{appointment}', [Admin\AppointmentController::class, 'show'])->name('appointments.show');
     Route::patch('/agendamentos/{appointment}/status', [Admin\AppointmentController::class, 'updateStatus'])->name('appointments.status');
     Route::patch('/agendamentos/{appointment}/remarcar', [Admin\AppointmentController::class, 'reschedule'])->name('appointments.reschedule');
+    Route::post('/agendamentos/{appointment}/lembrete', [Admin\AppointmentController::class, 'remind'])->name('appointments.remind');
     Route::patch('/agendamentos/{appointment}/valor', [Admin\AppointmentController::class, 'updateTotal'])->name('appointments.total');
 
     Route::resource('servicos', Admin\ServiceController::class)
@@ -42,6 +45,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/clientes', [Admin\CustomerController::class, 'index'])->name('customers.index');
     Route::get('/clientes/buscar', [Admin\CustomerController::class, 'lookup'])->name('customers.lookup');
     Route::get('/clientes/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
+    Route::post('/clientes/{customer}/chamar', [Admin\CustomerController::class, 'winback'])->name('customers.winback');
 
     // Agenda: bloqueios, pausas e feriados
     Route::get('/bloqueios', [Admin\ScheduleBlockController::class, 'index'])->name('blocks.index');

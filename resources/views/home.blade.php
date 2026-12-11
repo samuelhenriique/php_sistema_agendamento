@@ -33,32 +33,33 @@
                         <x-icon name="calendar" class="size-5"/> Agendar horário
                     </a>
                     <a href="https://wa.me/{{ config('business.whatsapp') }}" target="_blank" rel="noopener" class="btn h-14 px-7 text-base text-white ring-1 ring-white/15 ring-inset hover:bg-white/5">
-                        <x-icon name="whatsapp" class="size-5 text-emerald-400"/> Chamar no WhatsApp
+                        <x-brand name="whatsapp" class="size-5 text-emerald-400"/> Chamar no WhatsApp
                     </a>
                 </div>
 
-                {{-- Atalhos: já abrem o agendamento com o serviço marcado --}}
+                {{-- Atalhos: já abrem o agendamento com o serviço marcado. No celular correm em loop; no desktop viram grade. --}}
                 <div class="mt-10" x-data>
-                    <div x-data="carousel(3500)" x-intersect:enter="visible = true" x-intersect:leave="visible = false">
                     <p class="text-xs font-semibold tracking-[0.18em] text-zinc-500 uppercase">Mais procurados</p>
-                    <div x-ref="track" class="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
-                        @foreach ($popular as $service)
-                            <a href="#agendar" @click="$dispatch('book-service', { id: {{ $service->id }} })"
-                               class="group flex w-[calc(100%-3.5rem)] shrink-0 snap-start items-center gap-3 rounded-2xl bg-white/[0.04] p-3.5 ring-1 ring-white/10 transition hover:bg-white/[0.07] hover:ring-brand-500/50 active:scale-[0.98] sm:w-auto">
-                                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-600/20 text-brand-300"><x-icon :name="$service->icon" class="size-5"/></span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-sm font-semibold">{{ $service->name }}</span>
-                                    <span class="block text-xs text-zinc-400">{{ $service->priceLabel() }} · {{ $service->durationLabel() }}</span>
-                                </span>
-                                <x-icon name="arrow-right" class="size-4 shrink-0 text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-brand-300"/>
-                            </a>
-                        @endforeach
-                    </div>
-                    <div class="mt-2 flex justify-center gap-1.5 sm:hidden" x-show="count > 1">
-                        <template x-for="i in count" :key="i">
-                            <button type="button" @click="go(i - 1); pausedUntil = Date.now() + 6000" class="h-1.5 rounded-full transition-all" :class="index === i - 1 ? 'w-5 bg-brand-500' : 'w-1.5 bg-white/20'" :aria-label="'Ir para o item ' + i"></button>
-                        </template>
-                    </div>
+                    <div class="-mx-5 mt-2 overflow-hidden pt-1 pb-2 [mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] motion-reduce:overflow-x-auto sm:mx-0 sm:overflow-visible sm:[mask-image:none]">
+                        <div class="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:px-5 sm:grid sm:w-auto sm:animate-none sm:grid-cols-2 sm:gap-3">
+                            @foreach ([false, true] as $clone)
+                                @foreach ($popular as $service)
+                                    <a href="#agendar" @click="$dispatch('book-service', { id: {{ $service->id }} })"
+                                       @if ($clone) aria-hidden="true" tabindex="-1" @endif
+                                       @class([
+                                           'group mr-3 flex w-[17rem] shrink-0 items-center gap-3 rounded-2xl bg-white/[0.04] p-3.5 ring-1 ring-white/10 transition hover:bg-white/[0.07] hover:ring-brand-500/50 active:scale-[0.98] sm:mr-0 sm:w-auto',
+                                           'motion-reduce:hidden sm:hidden' => $clone,
+                                       ])>
+                                        <span class="grid size-8 shrink-0 place-items-center text-brand-300"><x-icon :name="$service->icon" class="size-6"/></span>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block truncate text-sm font-semibold">{{ $service->name }}</span>
+                                            <span class="block text-xs text-zinc-400">{{ $service->priceLabel() }} · {{ $service->durationLabel() }}</span>
+                                        </span>
+                                        <x-icon name="arrow-right" class="size-4 shrink-0 text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-brand-300"/>
+                                    </a>
+                                @endforeach
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             </div>
@@ -66,10 +67,11 @@
             {{-- Visual (desktop) --}}
             <div class="relative hidden lg:block">
                 <div class="absolute inset-10 rounded-full bg-brand-600/40 blur-3xl"></div>
-                <x-logo class="relative mx-auto my-10 size-[380px] shadow-2xl shadow-black/60 ring-white/10"/>
+                <img src="{{ asset('images/logo-emblema.webp') }}" alt="{{ config('business.name') }}" width="580" height="580"
+                     class="relative mx-auto my-6 size-[420px] drop-shadow-[0_25px_40px_rgba(0,0,0,0.55)]">
 
                 <div class="absolute top-0 left-0 flex items-center gap-3 rounded-2xl bg-ink-900/90 px-4 py-3 shadow-xl ring-1 ring-white/10 backdrop-blur">
-                    <span class="grid size-9 place-items-center rounded-lg bg-brand-600 text-white"><x-icon name="pix" class="size-5"/></span>
+                    <span class="grid size-9 place-items-center rounded-lg bg-[#32BCAD]/15 text-[#32BCAD]"><x-brand name="pix" class="size-5"/></span>
                     <span class="text-sm leading-tight"><span class="block font-semibold">{{ config('business.payment_summary') }}</span><span class="text-xs text-zinc-400">pague só na entrega</span></span>
                 </div>
                 <div class="absolute right-0 bottom-0 flex items-center gap-3 rounded-2xl bg-ink-900/90 px-4 py-3 shadow-xl ring-1 ring-white/10 backdrop-blur">
@@ -94,62 +96,98 @@
     </section>
 
     {{-- Serviços --}}
-    <section id="servicos" class="bg-zinc-50 py-16 sm:py-24">
+    @php
+        $categoryBlurbs = [
+            'lavagem' => 'O cuidado do dia a dia, por fora e por dentro.',
+            'estetica' => 'Brilho de carro novo e proteção que dura.',
+            'higienizacao' => 'Bancos, carpetes e teto limpos de verdade.',
+            'adicionais' => 'Complementos para somar ao seu serviço.',
+        ];
+    @endphp
+    <section id="servicos" class="bg-zinc-50 py-16 sm:py-24" x-data="{ size: 'small' }">
         <div class="mx-auto max-w-6xl px-5">
-            <div class="max-w-2xl">
-                <p class="eyebrow">Serviços</p>
-                <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">Do dia a dia ao acabamento de vitrine</h2>
-                <p class="mt-4 text-zinc-600">Preços por porte do carro e tempo estimado de cada serviço. Você pode combinar vários no mesmo agendamento.</p>
+            <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                <div class="max-w-2xl">
+                    <p class="eyebrow">Serviços</p>
+                    <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">Do dia a dia ao acabamento de vitrine</h2>
+                    <p class="mt-4 text-zinc-600">Escolha o porte do carro para ver o preço. Dá para combinar vários serviços no mesmo agendamento.</p>
+                </div>
+
+                <div class="shrink-0">
+                    <p class="mb-2 text-xs font-medium text-zinc-500">Porte do carro</p>
+                    <div class="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 ring-1 ring-zinc-200" role="radiogroup" aria-label="Porte do carro">
+                        @foreach (config('business.vehicle_sizes') as $value => $s)
+                            <button type="button" role="radio" @click="size = '{{ $value }}'" :aria-checked="size === '{{ $value }}'"
+                                    :class="size === '{{ $value }}' ? 'bg-ink-950 text-white shadow-sm' : 'text-zinc-600 hover:bg-zinc-100'"
+                                    class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition sm:px-4">
+                                <x-icon name="car" class="{{ ['small' => 'size-4', 'medium' => 'size-[18px]', 'large' => 'size-5'][$value] ?? 'size-4' }}"/>
+                                {{ $s['short'] }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
             </div>
 
-            @foreach ($servicesByCategory as $category => $items)
-                <h3 class="mt-10 mb-4 flex items-center gap-3 text-sm font-semibold text-zinc-500 sm:mt-14 sm:mb-5">
-                    {{ \App\Models\Service::CATEGORIES[$category] ?? $category }}
-                    <span class="h-px flex-1 bg-zinc-200"></span>
-                </h3>
-                <div class="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4" x-data>
-                    @foreach ($items as $service)
-                        @php $dark = $category === 'estetica'; @endphp
-                        <a href="#agendar" @click="$dispatch('book-service', { id: {{ $service->id }} })" @class([
-                            'group relative flex flex-col rounded-2xl p-4 transition active:scale-[0.99] sm:p-6 sm:hover:-translate-y-0.5',
-                            'bg-white ring-1 ring-zinc-200 hover:shadow-xl hover:shadow-zinc-200/60' => ! $dark,
-                            'bg-ink-900 text-white ring-1 ring-white/10 hover:shadow-xl hover:shadow-brand-900/30' => $dark,
-                        ])>
-                            <div class="flex items-center gap-3 sm:block">
-                                <span @class([
-                                    'grid size-11 shrink-0 place-items-center rounded-xl',
-                                    'bg-brand-50 text-brand-600' => ! $dark,
-                                    'bg-brand-500/15 text-brand-300' => $dark,
-                                ])>
-                                    <x-icon :name="$service->icon" class="size-5"/>
-                                </span>
-                                <h4 class="font-display text-base font-semibold sm:mt-5 sm:text-lg">{{ $service->name }}</h4>
-                            </div>
-                            <p @class(['mt-2 line-clamp-2 flex-1 text-sm leading-relaxed sm:line-clamp-none', 'text-zinc-600' => ! $dark, 'text-zinc-400' => $dark])>{{ $service->description }}</p>
-                            @if ($service->hasSizePricing())
-                                <dl @class(['mt-3 grid grid-cols-3 gap-1 border-t pt-3 text-center sm:mt-6 sm:pt-4', 'border-zinc-100' => ! $dark, 'border-white/10' => $dark])>
-                                    @foreach ($service->priceTable() as $size => $price)
-                                        <div>
-                                            <dt @class(['text-[11px]', 'text-zinc-500' => ! $dark, 'text-zinc-400' => $dark])>{{ config("business.vehicle_sizes.$size.short") }}</dt>
-                                            <dd class="mt-0.5 text-sm font-semibold whitespace-nowrap">{{ $price === null ? 'A definir' : \App\Support\Money::format($price) }}</dd>
-                                        </div>
-                                    @endforeach
-                                </dl>
-                            @endif
-                            <div @class(['mt-3 flex items-center justify-between gap-3 border-t pt-3', 'sm:mt-6 sm:pt-4' => ! $service->hasSizePricing(), 'border-zinc-100' => ! $dark, 'border-white/10' => $dark])>
-                                @unless ($service->hasSizePricing())
-                                    <span class="font-display text-lg font-semibold sm:text-xl">{{ $service->priceLabel() }}</span>
-                                @endunless
+            <div class="mt-12 space-y-12 sm:mt-16 sm:space-y-16">
+                @foreach ($servicesByCategory as $category => $items)
+                    <div class="grid gap-5 lg:grid-cols-12 lg:gap-10">
+                        <div class="lg:col-span-4 lg:pt-2">
+                            <p class="font-display text-sm font-semibold text-brand-600">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
+                            <h3 class="mt-1 font-display text-xl font-semibold text-zinc-900 sm:text-2xl">{{ \App\Models\Service::CATEGORIES[$category] ?? $category }}</h3>
+                            @isset($categoryBlurbs[$category])
+                                <p class="mt-2 text-sm text-zinc-500">{{ $categoryBlurbs[$category] }}</p>
+                            @endisset
+                        </div>
 
-                                <span @class(['flex items-center gap-1 text-xs', 'text-zinc-500' => ! $dark, 'text-zinc-400' => $dark])>
-                                    <x-icon name="clock" class="size-3.5"/> {{ $service->durationLabel() }}
-                                </span>
-                                <span @class(['ml-auto text-xs font-semibold sm:hidden', 'text-brand-600' => ! $dark, 'text-brand-300' => $dark])>Agendar →</span>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-            @endforeach
+                        <ul class="divide-y divide-zinc-100 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-zinc-200/80 lg:col-span-8">
+                            @foreach ($items as $service)
+                                <li>
+                                    <a href="#agendar" @click="$dispatch('book-service', { id: {{ $service->id }}, size: size })"
+                                       class="group grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 p-5 transition hover:bg-zinc-50/80 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-x-5 sm:p-6">
+                                        <span class="grid size-8 shrink-0 place-items-center text-brand-600 transition group-hover:text-brand-500 sm:mt-0.5 sm:self-start">
+                                            <x-icon :name="$service->icon" class="size-7"/>
+                                        </span>
+
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                <h4 class="font-display text-base font-semibold text-zinc-900 sm:text-lg">{{ $service->name }}</h4>
+                                                @if ($category === 'estetica')
+                                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">Premium</span>
+                                                @endif
+                                            </div>
+                                            <p class="mt-1 text-sm leading-relaxed text-zinc-500">{{ $service->description }}</p>
+                                            <p class="mt-2 flex items-center gap-1 text-xs font-medium text-zinc-400">
+                                                <x-icon name="clock" class="size-3.5"/> {{ $service->durationLabel() }}
+                                            </p>
+                                        </div>
+
+                                        <div class="col-start-2 flex items-center justify-between gap-3 border-t border-zinc-100 pt-3 sm:col-start-auto sm:justify-end sm:gap-5 sm:border-0 sm:pt-0">
+                                            <div class="sm:text-right">
+                                                @if ($service->hasSizePricing())
+                                                    @foreach ($service->priceTable() as $sz => $price)
+                                                        <p x-show="size === '{{ $sz }}'" @if (! $loop->first) x-cloak @endif
+                                                           class="font-display text-lg font-semibold whitespace-nowrap text-zinc-900 sm:text-xl">
+                                                            {{ $price === null ? 'Sob consulta' : \App\Support\Money::format($price) }}
+                                                        </p>
+                                                    @endforeach
+                                                    <p class="text-[11px] text-zinc-400" x-text="'carro ' + { small: 'pequeno', medium: 'médio', large: 'camionete' }[size]">carro pequeno</p>
+                                                @else
+                                                    <p class="font-display text-lg font-semibold whitespace-nowrap text-zinc-900 sm:text-xl">{{ $service->priceLabel() }}</p>
+                                                    <p class="text-[11px] text-zinc-400">qualquer porte</p>
+                                                @endif
+                                            </div>
+                                            <span class="hidden size-10 place-items-center rounded-full bg-zinc-100 text-zinc-500 transition group-hover:bg-brand-600 group-hover:text-white sm:grid" aria-hidden="true">
+                                                <x-icon name="arrow-right" class="size-4"/>
+                                            </span>
+                                            <span class="text-xs font-semibold text-brand-600 sm:hidden">Agendar →</span>
+                                        </div>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </section>
 
@@ -232,7 +270,7 @@
                     ['user', 'Atendimento de perto', 'Cada carro é tratado como se fosse nosso, do início ao fim.'],
                 ] as [$icon, $t, $d])
                     <div class="card p-6">
-                        <span class="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600"><x-icon :name="$icon" class="size-5"/></span>
+                        <span class="block text-brand-600"><x-icon :name="$icon" class="size-7"/></span>
                         <h3 class="mt-4 font-semibold text-zinc-900">{{ $t }}</h3>
                         <p class="mt-1.5 text-sm leading-relaxed text-zinc-600">{{ $d }}</p>
                     </div>
@@ -340,9 +378,9 @@
                 <p class="mt-4 max-w-xl text-zinc-400">Nada é cobrado no agendamento. O pagamento é feito na hora, na entrega do carro.</p>
             </div>
             <div class="grid gap-3 sm:grid-cols-3 sm:gap-4">
-                @foreach (config('business.payment_methods') as $method)
-                    <div class="flex items-center gap-4 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-600 text-white"><x-icon :name="$method['icon']" class="size-6"/></span>
+                @foreach (config('business.payment_methods') as $value => $method)
+                    <div class="flex flex-col gap-4 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 sm:p-6">
+                        <x-payment-logo :method="$value" size="lg" tone="dark"/>
                         <div>
                             <p class="font-display text-lg font-semibold">{{ $method['label'] }}</p>
                             <p class="text-sm text-zinc-400">{{ $method['hint'] }}</p>
@@ -364,6 +402,10 @@
             'hours' => config('business.hours'),
             'maxDaysAhead' => config('business.max_days_ahead'),
             'today' => today()->toDateString(),
+            // Hora da loja agora (minutos desde 0h): apaga "hoje" quando não cabe mais nenhum serviço.
+            'nowMinutes' => now()->hour * 60 + now()->minute,
+            'minNotice' => config('business.min_notice'),
+            'slotInterval' => config('business.slot_interval'),
             'closedDates' => $closedDates,
             'sizes' => config('business.vehicle_sizes'),
             'availabilityUrl' => route('availability'),
@@ -386,7 +428,7 @@
     @endphp
     <section id="agendar" class="bg-zinc-50 pt-14 pb-28 sm:py-24">
         <div class="mx-auto max-w-6xl px-4 sm:px-5" x-data="booking(@js($bookingConfig))"
-             @book-service.window="preselect($event.detail.id)"
+             @book-service.window="preselect($event.detail.id, $event.detail.size)"
              x-intersect:enter.margin.-20%="inView = true; $store.ui.bookingVisible = true"
              x-intersect:leave.margin.-20%="inView = false; $store.ui.bookingVisible = false">
             <div class="mx-auto max-w-2xl text-center">
@@ -505,23 +547,28 @@
                         <h3 class="font-display text-lg font-semibold text-zinc-900">Quando fica bom para você?</h3>
                         <p class="mt-1 text-sm text-zinc-500">Mostramos só os horários em que dá tempo de fazer <span x-text="minutes(duration)"></span> de serviço.</p>
 
-                        {{-- Semana (seg a dom) + calendário do mês --}}
-                        <div class="mt-6 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1">
-                                <button type="button" @click="shiftWeek(-1)" :disabled="!canPrevWeek" class="grid size-9 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Semana anterior"><x-icon name="arrow-left" class="size-4"/></button>
-                                <p class="min-w-28 text-center text-sm font-semibold text-zinc-900" x-text="weekLabel"></p>
-                                <button type="button" @click="shiftWeek(1)" :disabled="!canNextWeek" class="grid size-9 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Próxima semana"><x-icon name="arrow-right" class="size-4"/></button>
-                            </div>
-                            <button type="button" @click="toggleCalendar()" class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium ring-1 transition"
+                        {{-- Dia: título + calendário do mês; embaixo, a semana (seg a dom) com setas --}}
+                        <div class="mt-5 flex items-center justify-between gap-3 sm:mt-6">
+                            <p class="text-sm font-semibold text-zinc-900">Escolha o dia</p>
+                            <button type="button" @click="toggleCalendar()" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ring-1 transition sm:text-sm"
                                     :class="calOpen ? 'bg-ink-950 text-white ring-ink-950' : 'text-zinc-700 ring-zinc-200 hover:ring-zinc-400'">
-                                <x-icon name="calendar" class="size-4"/> <span x-text="calOpen ? 'Fechar' : 'Calendário'"></span>
+                                <x-icon name="calendar" class="size-4"/> <span x-text="calOpen ? 'Ver semana' : 'Ver mês'"></span>
                             </button>
                         </div>
 
-                        <div x-show="!calOpen" class="mt-3 grid grid-cols-7 gap-1.5 sm:gap-2">
+                        <div x-show="!calOpen" class="mt-3 flex items-center justify-between rounded-xl bg-zinc-50 p-1 ring-1 ring-zinc-100">
+                            <button type="button" @click="shiftWeek(-1)" :disabled="!canPrevWeek" class="grid size-9 place-items-center rounded-lg text-zinc-600 transition hover:bg-white hover:shadow-xs disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none" aria-label="Semana anterior"><x-icon name="arrow-left" class="size-4"/></button>
+                            <p class="text-center leading-tight">
+                                <span class="block text-sm font-semibold text-zinc-900" x-text="weekLabel"></span>
+                                <span class="block text-[11px] text-zinc-500" x-show="weekLabel !== weekRange" x-text="weekRange"></span>
+                            </p>
+                            <button type="button" @click="shiftWeek(1)" :disabled="!canNextWeek" class="grid size-9 place-items-center rounded-lg text-zinc-600 transition hover:bg-white hover:shadow-xs disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none" aria-label="Próxima semana"><x-icon name="arrow-right" class="size-4"/></button>
+                        </div>
+
+                        <div x-show="!calOpen" class="mt-2 grid grid-cols-7 gap-1 sm:gap-2">
                             <template x-for="day in week" :key="day.iso">
                                 <button type="button" @click="pickDate(day.iso)" :disabled="!day.pickable"
-                                        :title="day.past ? 'Data passada' : (day.reason || (!day.pickable ? 'Fechado' : ''))"
+                                        :title="day.past ? 'Data passada' : (day.reason || (day.today && !day.pickable && hours[today.getDay()] ? 'Não dá mais tempo hoje' : (!day.pickable ? 'Fechado' : '')))"
                                         class="relative flex flex-col items-center rounded-xl py-2.5 ring-1 transition sm:py-3"
                                         :class="date === day.iso ? 'bg-ink-950 text-white ring-ink-950' : (day.pickable ? 'ring-zinc-200 hover:ring-brand-500' : 'cursor-not-allowed text-zinc-300 ring-zinc-100')">
                                     <span class="text-[11px] capitalize" :class="date === day.iso ? 'text-zinc-400' : (day.pickable ? 'text-zinc-500' : '')" x-text="day.weekday"></span>
@@ -559,21 +606,21 @@
                         </div>
 
 
-                        <div class="mt-6">
+                        <div class="mt-5 sm:mt-6">
                             <p x-show="!date" class="rounded-xl bg-zinc-50 p-6 text-center text-sm text-zinc-500">Escolha um dia para ver os horários.</p>
-                            <div x-show="date && loadingSlots" class="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                                <template x-for="i in 10"><div class="h-12 animate-pulse rounded-xl bg-zinc-100"></div></template>
+                            <div x-show="date && (loadingSlots || autoPicking)" class="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                                <template x-for="i in 12"><div class="h-11 animate-pulse rounded-xl bg-zinc-100 sm:h-12"></div></template>
                             </div>
                             <p x-show="slotsError" x-text="slotsError" class="text-sm text-rose-600"></p>
-                            <template x-if="date && !loadingSlots && !slotsError">
+                            <template x-if="date && !loadingSlots && !autoPicking && !slotsError">
                                 <div>
                                     <p class="mb-3 text-sm font-medium text-zinc-700 first-letter:uppercase" x-text="dateLabel"></p>
                                     <p x-show="closed" class="rounded-xl bg-zinc-50 p-6 text-center text-sm text-zinc-500" x-text="closedReason ? closedReason + '. Não abrimos nesse dia.' : 'Não abrimos nesse dia.'"></p>
                                     <p x-show="!closed && availableCount === 0" class="rounded-xl bg-amber-50 p-6 text-center text-sm text-amber-800">Sem horários livres para esse dia. Tente outra data.</p>
-                                    <div x-show="!closed && availableCount > 0" class="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                                    <div x-show="!closed && availableCount > 0" class="grid grid-cols-4 gap-2 sm:grid-cols-5">
                                         <template x-for="slot in slots" :key="slot.time">
                                             <button type="button" @click="time = slot.time; stepError = ''" :disabled="!slot.available"
-                                                    class="h-12 rounded-xl text-sm font-medium ring-1 transition"
+                                                    class="h-11 rounded-xl text-sm font-medium ring-1 transition sm:h-12"
                                                     :class="time === slot.time ? 'bg-brand-600 text-white ring-brand-600' : (slot.available ? 'ring-zinc-200 hover:ring-brand-500' : 'cursor-not-allowed text-zinc-300 line-through ring-zinc-100')"
                                                     x-text="slot.time"></button>
                                         </template>
@@ -617,10 +664,7 @@
                                         <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl p-3 text-center ring-1 transition sm:flex-row sm:gap-3 sm:p-4 sm:text-left"
                                                :class="paymentMethod === '{{ $value }}' ? 'bg-brand-50/60 ring-2 ring-brand-600' : 'ring-zinc-200 hover:ring-zinc-300'">
                                             <input type="radio" name="payment_method" value="{{ $value }}" x-model="paymentMethod" class="sr-only">
-                                            <span class="grid size-10 shrink-0 place-items-center rounded-lg transition"
-                                                  :class="paymentMethod === '{{ $value }}' ? 'bg-brand-600 text-white' : 'bg-zinc-100 text-zinc-500'">
-                                                <x-icon :name="$method['icon']" class="size-5"/>
-                                            </span>
+                                            <x-payment-logo :method="$value" size="sm"/>
                                             <span class="min-w-0">
                                                 <span class="block font-semibold text-zinc-900">{{ $method['label'] }}</span>
                                                 <span class="hidden text-xs text-zinc-500 sm:block">{{ $method['hint'] }}</span>
@@ -725,8 +769,8 @@
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white p-4 ring-1 ring-zinc-200">
-                        @foreach (config('business.payment_methods') as $method)
-                            <span class="flex items-center gap-1.5 text-sm font-medium text-zinc-700"><x-icon :name="$method['icon']" class="size-4 text-brand-600"/> {{ $method['label'] }}</span>
+                        @foreach (config('business.payment_methods') as $value => $method)
+                            <x-payment-logo :method="$value" size="sm"/>
                         @endforeach
                         <span class="ml-auto text-xs text-zinc-500">pago na hora</span>
                     </div>
@@ -736,16 +780,4 @@
         </div>
     </section>
 
-    {{-- Instagram CTA --}}
-    <section class="bg-white py-20">
-        <div class="mx-auto max-w-6xl px-5">
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink-900 to-ink-950 px-8 py-14 text-center text-white sm:px-16">
-                <div class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand-500/20 blur-3xl"></div>
-                <x-icon name="instagram" class="mx-auto size-8 text-brand-400"/>
-                <h2 class="mt-4 font-display text-2xl font-semibold sm:text-3xl">Veja o antes e depois</h2>
-                <p class="mx-auto mt-3 max-w-md text-zinc-400">Resultados de polimento, higienização e vitrificação no nosso Instagram.</p>
-                <a href="https://www.instagram.com/{{ config('business.instagram') }}/" target="_blank" rel="noopener" class="btn-primary mt-8">{{ '@'.config('business.instagram') }} <x-icon name="external" class="size-4"/></a>
-            </div>
-        </div>
-    </section>
 </x-layouts.site>

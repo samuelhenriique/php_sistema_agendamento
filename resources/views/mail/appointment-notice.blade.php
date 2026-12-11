@@ -1,7 +1,9 @@
 <x-mail::message>
-# {{ $booked ? 'Novo agendamento pelo site' : 'Agendamento cancelado pelo cliente' }}
+# {{ $booked ? 'Novo agendamento pelo site' : ($confirmed ? 'Cliente confirmou presença' : 'Agendamento cancelado pelo cliente') }}
 
-@if (! $booked)
+@if ($confirmed)
+O cliente confirmou pelo site que vem no horário marcado.
+@elseif (! $booked)
 O horário foi liberado na agenda.
 @endif
 

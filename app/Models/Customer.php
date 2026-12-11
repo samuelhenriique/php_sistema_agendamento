@@ -7,12 +7,18 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
-#[Fillable(['name', 'phone', 'email'])]
+#[Fillable(['name', 'phone', 'email', 'winback_at'])]
 class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
     use HasFactory;
+
+    protected function casts(): array
+    {
+        return ['winback_at' => 'datetime'];
+    }
 
     public function vehicles(): HasMany
     {
@@ -46,5 +52,16 @@ class Customer extends Model
         $number = str_starts_with($this->phone, '55') && strlen($this->phone) > 11 ? $this->phone : '55'.$this->phone;
 
         return 'https://wa.me/'.$number.($text ? '?text='.rawurlencode($text) : '');
+    }
+
+    /** Mensagem para chamar de volta um cliente que sumiu. */
+    public function winbackMessage(): string
+    {
+        $first = Str::before(trim($this->name), ' ');
+        $car = $this->vehicles->first()?->model;
+
+        return "Olá, {$first}! Aqui é da ".config('business.name').". Faz um tempinho que não cuidamos "
+            .($car ? "do seu {$car}" : 'do seu carro').". Que tal deixar ele brilhando de novo? "
+            .'Dá para agendar em 1 minuto pelo site: '.route('home').'#agendar';
     }
 }

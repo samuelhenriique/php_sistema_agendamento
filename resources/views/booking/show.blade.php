@@ -29,6 +29,24 @@
                     <span class="badge {{ $status->badge() }}">{{ $status->label() }}</span>
                 </div>
 
+                @if ($appointment->canBeConfirmedByCustomer())
+                    <div id="confirmar" class="flex flex-col gap-4 border-b border-zinc-100 bg-brand-50/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p class="font-semibold text-zinc-900">Vai dar certo esse horário?</p>
+                            <p class="text-sm text-zinc-600">Confirme sua presença para deixarmos tudo pronto para o seu carro.</p>
+                        </div>
+                        <form method="POST" action="{{ route('booking.confirm', $appointment) }}" class="shrink-0">
+                            @csrf
+                            <button class="btn-primary w-full sm:w-auto"><x-icon name="check" class="size-4"/> Confirmar presença</button>
+                        </form>
+                    </div>
+                @elseif ($appointment->customer_confirmed_at && $appointment->isUpcoming())
+                    <div class="flex items-center gap-3 border-b border-zinc-100 bg-emerald-50/70 px-6 py-4 text-sm text-emerald-800">
+                        <x-icon name="check-circle" class="size-5 shrink-0 text-emerald-600"/>
+                        <span><strong class="font-semibold">Presença confirmada.</strong> Esperamos você {{ $appointment->starts_at->isToday() ? 'hoje' : ($appointment->starts_at->isTomorrow() ? 'amanhã' : 'no dia '.$appointment->starts_at->format('d/m')) }} às {{ $appointment->starts_at->format('H:i') }}.</span>
+                    </div>
+                @endif
+
                 <dl class="grid gap-x-6 gap-y-5 px-6 py-6 text-sm sm:grid-cols-2">
                     <div>
                         <dt class="text-zinc-500">Data e horário</dt>
@@ -109,7 +127,7 @@
                 <div class="flex flex-col gap-3 border-t border-zinc-100 bg-zinc-50/60 px-6 py-5 sm:flex-row">
                     @if ($status->blocksSchedule())
                         <a href="{{ $appointment->businessWhatsappUrl() }}" target="_blank" rel="noopener" class="btn flex-1 bg-emerald-500 text-white hover:bg-emerald-600">
-                            <x-icon name="whatsapp" class="size-5"/> Enviar no WhatsApp
+                            <x-brand name="whatsapp" class="size-5"/> Enviar no WhatsApp
                         </a>
                     @endif
                     <a href="{{ route('home') }}" class="btn-ghost flex-1 bg-white">Voltar ao site</a>

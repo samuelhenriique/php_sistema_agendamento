@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -50,5 +51,14 @@ class CustomerController extends Controller
             'vehicles' => $customer->vehicles->map(fn ($v) => ['model' => $v->model, 'plate' => $v->plate])->values(),
             'last_size' => $customer->appointments()->latest('starts_at')->value('vehicle_size'),
         ] : ['found' => false]);
+    }
+
+    /** Marca que o cliente sumido foi chamado e abre o WhatsApp com a mensagem pronta. */
+    public function winback(Customer $customer): RedirectResponse
+    {
+        $customer->loadMissing('vehicles');
+        $customer->update(['winback_at' => now()]);
+
+        return redirect()->away($customer->whatsappUrl($customer->winbackMessage()));
     }
 }
