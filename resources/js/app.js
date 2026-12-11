@@ -2,6 +2,7 @@ import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import intersect from '@alpinejs/intersect';
 import booking from './booking';
+import reviewCarousel from './review-carousel';
 import { adminBooking, slotPicker } from './admin-booking';
 
 Alpine.plugin(collapse);
@@ -11,6 +12,7 @@ Alpine.plugin(intersect);
 Alpine.store('ui', { bookingVisible: false });
 
 Alpine.data('booking', booking);
+Alpine.data('reviewCarousel', reviewCarousel);
 Alpine.data('adminBooking', adminBooking);
 Alpine.data('slotPicker', slotPicker);
 
