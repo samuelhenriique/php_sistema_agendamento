@@ -390,3 +390,25 @@ html:has(body.admin-ui) {
     .confirm-caixa { animation: none; }
 }
 
+/* Texto corrido da política de privacidade */
+@layer components {
+    .privacidade h2 {
+        @apply mt-10 font-display text-xl font-semibold text-zinc-900;
+    }
+
+    .privacidade p {
+        @apply mt-3 leading-relaxed text-pretty text-zinc-600;
+    }
+
+    .privacidade ul {
+        @apply mt-3 list-disc space-y-1.5 pl-5 leading-relaxed text-zinc-600 marker:text-brand-500;
+    }
+
+    .privacidade a:not(.btn-primary):not(.btn-ghost) {
+        @apply font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500;
+    }
+
+    .privacidade strong {
+        @apply font-semibold text-zinc-800;
+    }
+}

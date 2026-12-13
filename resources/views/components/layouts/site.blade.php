@@ -174,8 +174,9 @@
         </div>
 
         <div class="relative border-t border-white/5">
-            <div class="mx-auto max-w-6xl px-5 py-6 text-xs text-zinc-500">
+            <div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
                 <p>© {{ date('Y') }} {{ config('negocio.name') }}. Todos os direitos reservados.</p>
+                <a href="{{ route('privacy') }}" class="hover:text-zinc-300">Política de privacidade</a>
             </div>
         </div>
     </footer>

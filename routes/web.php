@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 // Site público
 Route::get('/', InicioController::class)->name('home');
+Route::view('/privacidade', 'privacidade')->name('privacy');
 Route::get('/horarios', DisponibilidadeController::class)->middleware('throttle:60,1')->name('availability');
 Route::post('/agendar', [AgendarController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');
 Route::get('/agendamento/{appointment}', [AgendarController::class, 'show'])->middleware('throttle:60,1')->name('booking.show');
