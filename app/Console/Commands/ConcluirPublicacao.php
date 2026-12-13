@@ -4,9 +4,11 @@ namespace App\Console\Commands;
 
 use App\Models\Servico;
 use App\Models\Usuario;
+use App\Support\CopiaBanco;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
@@ -58,6 +60,17 @@ class ConcluirPublicacao extends Command
                 if ($db && $db !== ':memory:' && ! File::exists($db)) {
                     File::ensureDirectoryExists(dirname($db));
                     File::put($db, '');
+                }
+            }
+
+            // Antes de mexer no banco, guarda uma cópia (só quando o banco já tem dados).
+            // Se a cópia falhar, avisa no log e segue: parar aqui deixaria o código novo com o banco antigo.
+            if (Schema::hasTable('services') && Servico::query()->exists()) {
+                try {
+                    $copia = CopiaBanco::criar('atualizacao');
+                    $this->line('Cópia do banco antes da atualização: '.basename($copia));
+                } catch (Throwable $e) {
+                    Log::warning('Não foi possível copiar o banco antes da atualização', ['error' => $e->getMessage()]);
                 }
             }
 

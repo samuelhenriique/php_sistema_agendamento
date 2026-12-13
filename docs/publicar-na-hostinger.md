@@ -89,7 +89,22 @@ Mudou o `.env`? O agendador percebe e refaz os caches no minuto seguinte.
 
 ## Backup
 
-O banco é um arquivo só: `public_html/database/database.sqlite`. Baixe-o pelo Gerenciador de Arquivos de vez em quando. As fotos ficam em `public_html/storage/app/public`. A Hostinger também guarda backups da conta (hPanel → **Arquivos → Backups**).
+O banco é um arquivo só: `public_html/database/database.sqlite`. O próprio site cuida das cópias, desde que o cron (passo 6) esteja ligado:
+
+- **Toda madrugada, às 03:00**, guarda uma cópia compactada (ficam as últimas 14);
+- **Antes de cada atualização do site**, guarda outra (ficam as últimas 5);
+- As cópias ficam em `public_html/storage/app/backups`, fora do alcance da internet.
+
+No painel, em **Configurações → Backup do banco**, o dono vê as cópias e baixa qualquer uma, ou gera uma na hora com **Baixar backup agora**. Uma vez por semana, baixe uma e guarde fora da hospedagem (computador ou Google Drive): se a conta da Hostinger tiver problema, as cópias de lá vão junto.
+
+As fotos ficam em `public_html/storage/app/public`. A Hostinger também guarda backups da conta (hPanel → **Arquivos → Backups**).
+
+### Voltar um backup
+
+1. Descompacte o arquivo baixado (`.sqlite.gz`): no Windows, com o 7-Zip; no Mac, dois cliques.
+2. No hPanel → **Gerenciador de Arquivos**, entre em `public_html/database` e renomeie o `database.sqlite` atual para `database-antigo.sqlite` (fica guardado, por garantia).
+3. Envie o arquivo descompactado para essa pasta e renomeie para `database.sqlite`.
+4. Abra o site e confira os agendamentos. Deu certo? Pode apagar o `database-antigo.sqlite`.
 
 ## Problemas comuns
 
