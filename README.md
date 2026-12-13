@@ -2,14 +2,16 @@
 
 Site e sistema de agendamento online da [FR Lavação & Estética](https://www.instagram.com/fr__estetica/), lavação e estética automotiva. Feito em Laravel 13, com Tailwind CSS 4 e Alpine.js, pensado primeiro para o celular.
 
+**No ar: [frestetica.com.br](https://frestetica.com.br)**
+
 > A versão anterior (PHP puro) está na branch `v1-fr_lavacao`.
 
 ## Funcionalidades
 
 ### Site do cliente
 
-- Serviços com preço por porte do carro (pequeno, médio e camionete) e tempo estimado, organizados como na tabela da loja.
-- Agendamento em 3 passos: porte e serviços, data e horário, dados do cliente.
+- Serviços com preço por porte do carro (pequeno, médio e camionete) e tempo estimado, organizados como na tabela da loja. Quem escolhe moto vê só os serviços de moto.
+- Agendamento em 3 passos: veículo (porte do carro ou moto) e serviços, data e horário, dados do cliente.
 - Escolha da data pela semana atual ou por um calendário do mês. Dias passados, fechados, feriados e datas além do limite ficam bloqueados.
 - Horários livres calculados a partir do horário de funcionamento, da duração dos serviços, dos agendamentos existentes, dos bloqueios e da antecedência mínima.
 - Proteção contra dois agendamentos no mesmo horário (nova checagem dentro de uma transação, com trava).
