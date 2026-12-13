@@ -145,7 +145,7 @@ Para enviar na hora: `php artisan agenda:resumo` (amanhã) ou `php artisan agend
 
 ### Notificações no celular
 
-No painel, em Visão geral ou em Configurações, toque em **Ativar avisos** (no iPhone, antes instale o painel: Compartilhar → Adicionar à Tela de Início). As chaves de envio são geradas sozinhas e ficam no banco. Precisa de HTTPS, então funciona no Railway e em `localhost`. No Windows, o PHP só consegue criptografar as notificações se a variável `OPENSSL_CONF` apontar para o `openssl.cnf` da pasta do PHP (`extras/ssl/openssl.cnf`); no Railway (Linux) não precisa de nada.
+No painel, em Visão geral ou em Configurações, toque em **Ativar avisos** (no iPhone, antes instale o painel: Compartilhar → Adicionar à Tela de Início). As chaves de envio são geradas sozinhas e ficam no banco. Precisa de HTTPS, então funciona no site publicado e em `localhost`. No Windows, o PHP só consegue criptografar as notificações se a variável `OPENSSL_CONF` apontar para o `openssl.cnf` da pasta do PHP (`extras/ssl/openssl.cnf`); na hospedagem (Linux) não precisa de nada.
 
 ### Lembrete do dia anterior
 
@@ -159,15 +159,15 @@ Todo dia, às 10h, os clientes com horário no dia seguinte que informaram e-mai
 
 O site consulta o Google no máximo a cada 12 horas e mostra até 5 avaliações. Se a API falhar, usa o último resultado salvo.
 
-## Deploy no Railway
+## Publicação (Hostinger)
 
-O projeto já vem configurado para o Railway (`railway.json` e `scripts/railway-start.sh`). Basta conectar o repositório e gerar um domínio.
+O site roda na hospedagem compartilhada da Hostinger, sem terminal no servidor:
 
-- **Demonstração (padrão):** a cada deploy o banco SQLite é recriado com os dados de exemplo.
-- **Produção:** monte um volume em `/data` e defina `DATA_DIR=/data`. O banco, as fotos da galeria e a chave do app ficam no volume; os dados de exemplo só entram na primeira vez; o agendador (lembretes e resumo diário) roda junto.
+1. A cada push na `main`, o GitHub Actions (`.github/workflows/hostinger.yml`) roda os testes, compila o CSS/JS, instala as dependências de produção e publica tudo pronto no branch `hostinger`.
+2. A Hostinger puxa esse branch para `public_html` (hPanel → Git, com implantação automática). O `.htaccess` da raiz manda tudo para a pasta `public/`.
+3. O agendador do Laravel (cron a cada minuto) roda `sistema:atualizar`, que cria a chave e o banco SQLite na primeira vez, roda as migrations, aplica `ADMIN_EMAIL`/`ADMIN_PASSWORD` e refaz os caches.
 
-Em qualquer modo, `ADMIN_EMAIL` e `ADMIN_PASSWORD` definem o acesso ao painel (aplicados a cada deploy pelo comando `admin:sincronizar`). Para os e-mails, configure as variáveis `MAIL_*` de um SMTP (o Brevo tem plano grátis).
-
+O passo a passo completo, com o `.env` de produção (`.env.hostinger.example`), está em [docs/deploy-hostinger.md](docs/deploy-hostinger.md).
 ## Testes
 
 ```bash
