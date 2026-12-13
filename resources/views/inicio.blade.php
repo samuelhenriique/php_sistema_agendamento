@@ -18,7 +18,7 @@
             <div class="min-w-0">
                 @if ($myAppointment)
                     {{-- Quem já agendou por este aparelho vê o próximo horário logo de cara --}}
-                    <a href="{{ route('booking.show', $myAppointment) }}" class="group mb-5 flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 pr-4 ring-1 ring-white/10 transition hover:bg-white/10 sm:mb-6 sm:max-w-md">
+                    <a href="{{ route('booking.show', $myAppointment) }}" class="entrada group mb-5 flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 pr-4 ring-1 ring-white/10 transition hover:bg-white/10 sm:mb-6 sm:max-w-md">
                         <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-600 text-center leading-none text-white">
                             <span>
                                 <span class="block font-display text-lg font-semibold">{{ $myAppointment->starts_at->format('d') }}</span>
@@ -33,7 +33,7 @@
                         <span class="flex shrink-0 items-center gap-1 text-sm font-medium text-brand-300 group-hover:text-white">Ver <x-icone name="arrow-right" class="size-4"/></span>
                     </a>
                 @endif
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="entrada flex flex-wrap items-center gap-2">
                     <p @class([
                         'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ring-1',
                         'bg-emerald-500/10 text-emerald-300 ring-emerald-400/20' => $openStatus['open'],
@@ -48,8 +48,8 @@
                     @if ($ratingValue)
                         <a href="#avaliacoes" class="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 ring-1 ring-white/10 hover:bg-white/10">
                             <x-icone name="star" class="size-3.5 fill-current text-amber-400"/>
-                            <strong class="text-white">{{ number_format($ratingValue, 1, ',', '') }}</strong>
-                            @if ($google)<span class="text-zinc-400">· {{ $google['total'] }} no Google</span>@endif
+                            <strong class="text-white" data-contar="{{ $ratingValue }}" data-casas="1">{{ number_format($ratingValue, 1, ',', '') }}</strong>
+                            @if ($google)<span class="text-zinc-400">· <span data-contar="{{ $google['total'] }}">{{ $google['total'] }}</span> no Google</span>@endif
                         </a>
                     @endif
                     @if ($place = config('negocio.city') ?: config('negocio.address'))
@@ -59,15 +59,15 @@
                     @endif
                 </div>
 
-                <h1 class="mt-4 font-display text-[2.125rem] leading-[1.05] sm:mt-5 font-bold tracking-tight sm:text-6xl">
+                <h1 style="--i: 1" class="entrada mt-4 font-display text-[2.125rem] leading-[1.05] sm:mt-5 font-bold tracking-tight sm:text-6xl">
                     Cuidado em cada <span class="text-brand-400">detalhe</span> do seu carro.
                 </h1>
-                <p class="mt-4 max-w-lg text-[15px] leading-relaxed text-zinc-400 sm:mt-5 sm:text-lg">
+                <p style="--i: 2" class="entrada mt-4 max-w-lg text-[15px] leading-relaxed text-zinc-400 sm:mt-5 sm:text-lg">
                     Lavação, higienização, polimento e vitrificação. Agende pelo celular em 1 minuto e pague só na entrega: Pix, cartão ou dinheiro.
                 </p>
 
-                <div class="mt-7 flex gap-3 sm:mt-8">
-                    <a href="#agendar" class="btn-primary h-14 flex-1 px-7 text-base sm:flex-none">
+                <div style="--i: 3" class="entrada mt-7 flex gap-3 sm:mt-8">
+                    <a href="#agendar" class="btn-primary btn-brilho h-14 flex-1 px-7 text-base sm:flex-none">
                         <x-icone name="calendar" class="size-5"/> Agendar horário
                     </a>
                     <a href="https://wa.me/{{ config('negocio.whatsapp') }}" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp" class="btn h-14 w-14 shrink-0 px-0 text-base text-white ring-1 ring-white/15 ring-inset hover:bg-white/5 sm:w-auto sm:px-7">
@@ -76,7 +76,7 @@
                 </div>
 
                 {{-- Atalhos: já abrem o agendamento com o serviço marcado. No celular correm em loop; no desktop viram grade. --}}
-                <div class="mt-8 sm:mt-10" x-data>
+                <div style="--i: 4" class="entrada mt-8 sm:mt-10" x-data>
                     <p class="text-xs font-semibold tracking-[0.18em] text-zinc-500 uppercase">Mais procurados</p>
                     <div class="-mx-5 mt-2 overflow-hidden pt-1 pb-2 [mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] motion-reduce:overflow-x-auto sm:mx-0 sm:overflow-visible sm:[mask-image:none]">
                         <div class="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:px-5 sm:grid sm:w-auto sm:animate-none sm:grid-cols-2 sm:gap-3">
@@ -103,7 +103,7 @@
             </div>
 
             {{-- Visual (desktop) --}}
-            <div class="relative hidden lg:block">
+            <div style="--i: 2" class="entrada relative hidden lg:block">
                 <div class="absolute inset-10 rounded-full bg-brand-600/40 blur-3xl"></div>
                 <x-emblema class="mx-auto my-6 size-[420px] drop-shadow-[0_25px_40px_rgba(0,0,0,0.55)]"/>
 
@@ -146,7 +146,7 @@
     <section id="servicos" class="bg-zinc-50 pt-10 pb-12 sm:py-24" x-data="{ size: 'small', tab: @js($servicesByCategory->keys()->first()) }">
         <div class="mx-auto max-w-6xl px-5">
             <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-                <div class="max-w-2xl">
+                <div class="max-w-2xl" data-revelar>
                     <p class="eyebrow">Serviços</p>
                     <h2 class="mt-2 font-display text-[1.625rem] leading-tight font-semibold tracking-tight text-zinc-900 sm:mt-3 sm:text-4xl">Do dia a dia ao acabamento de vitrine</h2>
                     <p class="mt-4 hidden text-zinc-600 sm:block">Escolha o porte do carro para ver o preço. Dá para combinar vários serviços no mesmo agendamento.</p>
@@ -205,7 +205,7 @@
                             @endisset
                         </div>
 
-                        <ul class="divide-y divide-zinc-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200/80 lg:col-span-8 lg:rounded-3xl">
+                        <ul data-revelar-grupo class="divide-y divide-zinc-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200/80 lg:col-span-8 lg:rounded-3xl">
                             @foreach ($items as $service)
                                 <li x-data="{ info: false }" class="group relative transition hover:bg-zinc-50/80">
                                     <div class="flex items-center gap-3 py-3.5 pr-3 pl-4 sm:items-start sm:gap-5 sm:p-6 sm:pr-24">
@@ -275,7 +275,7 @@
         <section id="resultados" class="bg-white py-12 sm:py-24" x-data="{ all: false }">
             <div class="mx-auto max-w-6xl px-5">
                 <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div>
+                    <div data-revelar>
                         <p class="eyebrow">Resultados</p>
                         <h2 class="mt-2 font-display text-[1.625rem] font-semibold tracking-tight text-zinc-900 sm:mt-3 sm:text-4xl">Antes e depois</h2>
                         <p class="mt-3 max-w-xl text-zinc-600">Arraste para comparar. Carros de clientes, fotos reais.</p>
@@ -283,7 +283,7 @@
                     <a href="https://www.instagram.com/{{ config('negocio.instagram') }}/" target="_blank" rel="noopener" class="btn-ghost btn-sm"><x-icone name="instagram" class="size-4"/> Mais no Instagram</a>
                 </div>
 
-                <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div data-revelar-grupo class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($gallery as $item)
                         <figure @if ($loop->index >= 4) x-show="all" x-cloak class="sm:!block" @endif>
                             <div class="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-2xl bg-zinc-100 ring-1 ring-zinc-200 select-none" x-data="{ pos: 50 }">
@@ -323,14 +323,14 @@
         <section id="avaliacoes" class="overflow-hidden bg-zinc-50 py-12 sm:py-24">
             <div class="mx-auto max-w-6xl px-5">
                 <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div>
+                    <div data-revelar>
                         <p class="eyebrow">Avaliações</p>
                         <h2 class="mt-2 font-display text-[1.625rem] leading-tight font-semibold tracking-tight text-zinc-900 sm:mt-3 sm:text-4xl">Quem já cuidou do carro com a gente</h2>
                         @if ($ratingValue)
                             <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-zinc-600">
                                 <span class="flex text-amber-400">@for ($i = 1; $i <= 5; $i++)<x-icone name="star" :class="$i <= round($ratingValue) ? 'size-5 fill-current' : 'size-5 text-zinc-300'"/>@endfor</span>
-                                <span><strong class="text-zinc-900">{{ number_format($ratingValue, 1, ',', '') }}</strong>
-                                    @if ($google) · {{ $google['total'] }} {{ $google['total'] === 1 ? 'avaliação' : 'avaliações' }} no Google @else de média @endif</span>
+                                <span><strong class="text-zinc-900" data-contar="{{ $ratingValue }}" data-casas="1">{{ number_format($ratingValue, 1, ',', '') }}</strong>
+                                    @if ($google) · <span data-contar="{{ $google['total'] }}">{{ $google['total'] }}</span> {{ $google['total'] === 1 ? 'avaliação' : 'avaliações' }} no Google @else de média @endif</span>
                             </p>
                         @endif
                     </div>
@@ -343,7 +343,7 @@
                 </div>
 
                 @if ($hasReviews)
-                    <div x-data="reviewCarousel" @mouseenter="pause()" @mouseleave="resume()" @touchstart.passive="pause()" @touchend.passive="resume(6000)" @focusin="pause()" @focusout="resume()"
+                    <div data-revelar x-data="reviewCarousel" @mouseenter="pause()" @mouseleave="resume()" @touchstart.passive="pause()" @touchend.passive="resume(6000)" @focusin="pause()" @focusout="resume()"
                          x-ref="track" class="-mx-5 mt-6 sm:mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0">
                         @foreach ($googleReviews as $r)
                             <figure class="card flex w-[85%] shrink-0 snap-start flex-col p-6 sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)]">
@@ -405,7 +405,7 @@
     {{-- Como funciona + pagamento, resumidos logo antes do agendamento --}}
     <section id="pagamento" class="bg-ink-950 py-10 text-white sm:py-14">
         <div class="mx-auto max-w-6xl px-5">
-            <ul class="grid gap-6 sm:grid-cols-2 sm:gap-8 xl:grid-cols-3">
+            <ul data-revelar-grupo class="grid gap-6 sm:grid-cols-2 sm:gap-8 xl:grid-cols-3">
                 <li class="flex gap-4">
                     <span class="shrink-0 -mt-0.5 text-brand-400"><x-icone name="calendar" class="size-6"/></span>
                     <div>
@@ -479,7 +479,7 @@
              @pick-size.window="size = $event.detail"
              x-intersect:enter.margin.-20%="inView = true; $store.ui.bookingVisible = true"
              x-intersect:leave.margin.-20%="inView = false; $store.ui.bookingVisible = false">
-            <div class="mx-auto max-w-2xl text-center">
+            <div class="mx-auto max-w-2xl text-center" data-revelar>
                 <p class="eyebrow">Agendamento online</p>
                 <h2 class="mt-2 font-display text-[1.625rem] font-semibold sm:mt-3 sm:text-3xl tracking-tight text-zinc-900 sm:text-4xl">Agende seu horário</h2>
             </div>
@@ -492,7 +492,7 @@
                                 :class="step > {{ $i + 1 }} ? 'cursor-pointer' : 'cursor-default'">
                             <span class="grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold transition"
                                   :class="step > {{ $i + 1 }} ? 'bg-brand-600 text-white' : (step === {{ $i + 1 }} ? 'bg-ink-950 text-white' : 'bg-white text-zinc-400 ring-1 ring-zinc-200')">
-                                <template x-if="step > {{ $i + 1 }}"><x-icone name="check" class="size-4"/></template>
+                                <template x-if="step > {{ $i + 1 }}"><x-icone name="check" class="animar-check size-4"/></template>
                                 <template x-if="step <= {{ $i + 1 }}"><span>{{ $i + 1 }}</span></template>
                             </span>
                             <span class="text-[13px] font-semibold whitespace-nowrap sm:inline sm:text-sm sm:font-medium" :class="[step === {{ $i + 1 }} ? 'inline' : 'hidden', step >= {{ $i + 1 }} ? 'text-zinc-900' : 'text-zinc-400']">{{ $label }}</span>
@@ -510,7 +510,7 @@
                 <input type="hidden" name="pickup" :value="pickup ? 1 : 0">
                 <input type="hidden" name="delivery_zone_id" :value="pickup ? zoneId : ''">
 
-                <div class="min-w-0 sm:rounded-2xl sm:bg-white sm:p-8 sm:ring-1 sm:ring-zinc-200/80">
+                <div class="min-w-0 sm:rounded-2xl sm:bg-white sm:p-8 sm:ring-1 sm:ring-zinc-200/80" :data-direcao="direcao">
                     @if ($errors->any())
                         <div class="mb-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700 ring-1 ring-rose-200">
                             <p class="font-semibold">Confira os dados abaixo:</p>
@@ -521,7 +521,7 @@
                     @endif
 
                     {{-- Passo 1: serviços --}}
-                    <div x-show="step === 1">
+                    <div x-show="step === 1" x-transition:enter="passo-transicao" x-transition:enter-start="passo-inicio">
                         <h3 class="font-display text-lg font-semibold text-zinc-900">Qual o porte do carro?</h3>
                         <p class="mt-1 text-sm text-zinc-500">O preço de alguns serviços muda conforme o tamanho.</p>
                         <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
@@ -554,7 +554,7 @@
                                             <span class="font-semibold leading-snug text-zinc-900" x-text="service.name"></span>
                                             <span class="grid size-5 shrink-0 place-items-center rounded-full ring-1 transition"
                                                   :class="isSelected(service.id) ? 'bg-brand-600 text-white ring-brand-600' : 'ring-zinc-300'">
-                                                <x-icone name="check" class="size-3.5" x-show="isSelected(service.id)"/>
+                                                <x-icone name="check" class="animar-check size-3.5" x-show="isSelected(service.id)"/>
                                             </span>
                                         </span>
                                         <span x-show="service.description" class="mt-1 line-clamp-2 block text-xs leading-relaxed text-zinc-500" x-text="service.description"></span>
@@ -600,7 +600,7 @@
                     </div>
 
                     {{-- Passo 2: data e horário --}}
-                    <div x-show="step === 2" x-cloak>
+                    <div x-show="step === 2" x-cloak x-transition:enter="passo-transicao" x-transition:enter-start="passo-inicio">
                         <h3 class="font-display text-lg font-semibold text-zinc-900">Quando fica bom para você?</h3>
                         <p class="mt-1 text-sm text-zinc-500">Mostramos só os horários em que dá tempo de fazer <span x-text="minutes(duration)"></span> de serviço.</p>
 
@@ -716,7 +716,7 @@
                     </div>
 
                     {{-- Passo 3: dados --}}
-                    <div x-show="step === 3" x-cloak>
+                    <div x-show="step === 3" x-cloak x-transition:enter="passo-transicao" x-transition:enter-start="passo-inicio">
                         {{-- Resumo do que está sendo agendado (celular; no desktop fica na lateral) --}}
                         <div class="mb-7 overflow-hidden rounded-2xl bg-ink-950 text-white lg:hidden">
                             <div class="p-4">
@@ -751,7 +751,7 @@
                             </div>
                             <div class="flex items-baseline justify-between bg-white/5 px-4 py-3">
                                 <span class="text-sm text-zinc-400">Total <span class="text-xs">· pago na entrega</span></span>
-                                <span class="font-display text-xl font-semibold" x-text="money(total)"></span>
+                                <span class="font-display text-xl font-semibold" data-total x-text="money(total)"></span>
                             </div>
                         </div>
 
@@ -851,7 +851,7 @@
                             <x-icone name="arrow-left" class="size-5"/>
                         </button>
                         <div class="min-w-0 flex-1 leading-tight">
-                            <p class="font-display text-lg font-semibold text-zinc-900" x-text="money(total)"></p>
+                            <p class="font-display text-lg font-semibold text-zinc-900"><span data-total x-text="money(total)"></span></p>
                             <p class="truncate text-xs" :class="stepError ? 'font-medium text-rose-600' : 'text-zinc-500'"
                                x-text="stepError ? stepError : !size ? 'Escolha o porte do carro' : !chosen.length ? 'Escolha um serviço' : (time ? dateShort + ' · ' + time : chosen.length + (chosen.length > 1 ? ' serviços · ' : ' serviço · ') + minutes(duration))"></p>
                         </div>
@@ -888,7 +888,7 @@
                         </div>
                         <div class="flex items-baseline justify-between bg-white/5 px-6 py-5">
                             <span class="text-sm text-zinc-400">Total</span>
-                            <span class="font-display text-2xl font-semibold" x-text="money(total)"></span>
+                            <span class="font-display text-2xl font-semibold" data-total x-text="money(total)"></span>
                         </div>
                     </div>
                     <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white p-4 ring-1 ring-zinc-200">

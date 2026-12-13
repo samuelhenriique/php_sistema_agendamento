@@ -8,6 +8,7 @@ import { adminBooking, slotPicker } from './painel-agendamento';
 import adminApp, { registerAdminWorker } from './painel-app';
 import { initAdminTouch } from './painel-toque';
 import { initConfirmar } from './confirmar';
+import { initAnimacoes } from './animacoes';
 
 Alpine.plugin(collapse);
 Alpine.plugin(intersect);
@@ -27,6 +28,11 @@ if (location.pathname.startsWith('/admin') && document.querySelector('link[rel=m
 }
 
 initConfirmar();
+
+if (!document.body?.classList.contains('admin-ui')) {
+    // Só no site do cliente: o painel fica sem animações de rolagem.
+    document.addEventListener('DOMContentLoaded', initAnimacoes);
+}
 
 if (document.body?.classList.contains('admin-ui')) {
     initAdminTouch();

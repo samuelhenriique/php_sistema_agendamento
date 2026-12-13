@@ -33,7 +33,7 @@
                 <a href="{{ route('home') }}#avaliacoes" class="hover:text-white">Avaliações</a>
                 <a href="{{ route('home') }}#pagamento" class="hover:text-white">Pagamento</a>
                 <a href="{{ route('home') }}#contato" class="hover:text-white">Contato</a>
-                <a href="{{ route('home') }}#agendar" class="btn-primary btn-sm">Agendar agora</a>
+                <a href="{{ route('home') }}#agendar" class="btn-primary btn-brilho btn-sm">Agendar agora</a>
             </nav>
 
             <button @click="open = !open" class="rounded-lg p-2 text-white md:hidden" aria-label="Abrir menu">
@@ -201,7 +201,7 @@
             <div class="mx-auto flex max-w-xl gap-3">
                 <a href="{{ $whats }}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
                    class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#25D366] text-white"><x-marca name="whatsapp" class="size-6"/></a>
-                <a href="{{ route('home') }}#agendar" class="btn-primary h-12 flex-1 text-base"><x-icone name="calendar" class="size-5"/> Agendar horário</a>
+                <a href="{{ route('home') }}#agendar" class="btn-primary btn-brilho h-12 flex-1 text-base"><x-icone name="calendar" class="size-5"/> Agendar horário</a>
             </div>
         </div>
     @else
