@@ -36,6 +36,19 @@ enum AppointmentStatus: string
         };
     }
 
+    /** Cores do bloco na agenda visual (fundo, borda lateral e texto). */
+    public function calendar(): string
+    {
+        return match ($this) {
+            self::Pending => 'bg-amber-50 border-amber-400 text-amber-900 hover:bg-amber-100',
+            self::Confirmed => 'bg-sky-50 border-sky-500 text-sky-900 hover:bg-sky-100',
+            self::InProgress => 'bg-violet-50 border-violet-500 text-violet-900 hover:bg-violet-100',
+            self::Completed => 'bg-emerald-50 border-emerald-500 text-emerald-900 hover:bg-emerald-100',
+            self::Canceled => 'bg-zinc-50 border-zinc-300 text-zinc-500 line-through opacity-70',
+            self::NoShow => 'bg-rose-50 border-rose-400 text-rose-900 opacity-80',
+        };
+    }
+
     /** Status que ocupam a agenda (bloqueiam o horário). */
     public function blocksSchedule(): bool
     {

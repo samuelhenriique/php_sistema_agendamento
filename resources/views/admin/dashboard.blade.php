@@ -1,7 +1,7 @@
-<x-layouts.admin title="Visão geral">
+<x-layouts.admin :live="true" title="Visão geral">
     <x-slot:actions>
-        <a href="{{ route('admin.appointments.create') }}" class="btn-ghost btn-sm bg-white"><x-icon name="plus" class="size-4"/> Novo agendamento</a>
-        <a href="{{ route('admin.appointments.index') }}" class="btn-dark btn-sm"><x-icon name="calendar" class="size-4"/> Agenda completa</a>
+        <a href="{{ route('admin.appointments.create') }}" class="btn-ghost btn-sm bg-white" aria-label="Novo agendamento"><x-icon name="plus" class="size-4"/> <span class="hidden sm:inline">Novo agendamento</span></a>
+        <a href="{{ route('admin.agenda') }}" class="btn-dark btn-sm"><x-icon name="calendar" class="size-4"/> <span class="whitespace-nowrap">Ver agenda</span></a>
     </x-slot:actions>
 
     @php
@@ -11,20 +11,26 @@
             ['money', 'Faturado no mês', \App\Support\Money::format($stats['month_revenue']), 'serviços concluídos'],
             ['star', 'Previsto no mês', \App\Support\Money::format($stats['month_expected']), $stats['customers'].' clientes cadastrados'],
         ];
+        // Funcionário não vê valores.
+        if (! auth()->user()->isOwner()) {
+            $cards = array_slice($cards, 0, 2);
+        }
     @endphp
 
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         @foreach ($cards as [$icon, $label, $value, $hint])
-            <div class="card p-5">
-                <div class="flex items-center justify-between">
-                    <p class="text-sm text-zinc-500">{{ $label }}</p>
-                    <span class="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-600"><x-icon :name="$icon" class="size-5"/></span>
+            <div class="card min-w-0 p-4 sm:p-5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="truncate text-xs text-zinc-500 sm:text-sm">{{ $label }}</p>
+                    <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600 sm:size-9"><x-icon :name="$icon" class="size-4 sm:size-5"/></span>
                 </div>
-                <p class="mt-3 font-display text-2xl font-semibold text-zinc-900">{{ $value }}</p>
-                <p class="mt-1 text-xs text-zinc-500">{{ $hint }}</p>
+                <p class="mt-2 truncate font-display text-xl font-semibold text-zinc-900 sm:mt-3 sm:text-2xl">{{ $value }}</p>
+                <p class="mt-1 truncate text-xs text-zinc-500">{{ $hint }}</p>
             </div>
         @endforeach
     </div>
+
+    <x-admin.app-card class="mt-6"/>
 
     {{-- Lembretes de amanhã: quem tem e-mail recebe sozinho; aqui o dono manda pelo WhatsApp --}}
     @if ($reminders->isNotEmpty())
@@ -66,18 +72,12 @@
                     <div class="min-w-0 flex-1">
                         <a href="{{ route('admin.appointments.show', $a) }}" class="font-medium text-zinc-900 hover:text-brand-700">{{ $a->customer->name }}</a>
                         <p class="truncate text-sm text-zinc-500">{{ $a->vehicle->model }} · {{ $a->serviceNames() }}</p>
+                        @if ($a->customer->notes)
+                            <p class="mt-1 flex items-start gap-1.5 text-xs text-amber-800"><x-icon name="note" class="mt-px size-3.5 shrink-0 text-amber-500"/><span class="line-clamp-2">{{ $a->customer->notes }}</span></p>
+                        @endif
                     </div>
                     <x-status-badge :status="$a->status"/>
-                    <form method="POST" action="{{ route('admin.appointments.status', $a) }}" class="flex gap-2">
-                        @csrf @method('PATCH')
-                        @if ($a->status === \App\Enums\AppointmentStatus::Pending)
-                            <button name="status" value="confirmed" class="btn-ghost btn-sm">Confirmar</button>
-                        @elseif ($a->status === \App\Enums\AppointmentStatus::Confirmed)
-                            <button name="status" value="in_progress" class="btn-ghost btn-sm">Iniciar</button>
-                        @elseif ($a->status === \App\Enums\AppointmentStatus::InProgress)
-                            <button name="status" value="completed" class="btn-dark btn-sm">Concluir</button>
-                        @endif
-                    </form>
+                    <x-admin.quick-actions :appointment="$a"/>
                 </div>
             @empty
                 <div class="px-6 py-14 text-center">

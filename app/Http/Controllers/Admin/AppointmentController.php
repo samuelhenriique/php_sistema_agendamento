@@ -39,6 +39,7 @@ class AppointmentController extends Controller
                 $plate = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $term));
                 $q->where(fn ($q) => $q
                     ->where('code', strtoupper($term))
+                    ->when(Appointment::idFromNumber($term), fn ($q, $id) => $q->orWhere('id', $id))
                     ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$term}%")
                         ->when($digits !== '', fn ($c) => $c->orWhere('phone', 'like', "%{$digits}%")))
                     ->orWhereHas('vehicle', fn ($v) => $v->where('plate', 'like', "%{$plate}%")->orWhere('model', 'like', "%{$term}%")));
@@ -58,7 +59,7 @@ class AppointmentController extends Controller
 
     public function show(Appointment $appointment): View
     {
-        $appointment->load(['customer.appointments', 'vehicle', 'services']);
+        $appointment->load(['customer.appointments', 'vehicle', 'services', 'photos']);
 
         return view('admin.appointments.show', [
             'appointment' => $appointment,
@@ -76,7 +77,19 @@ class AppointmentController extends Controller
             'canceled_at' => $status === AppointmentStatus::Canceled ? now() : null,
         ]);
 
-        return back()->with('status', "Status alterado para \"{$status->label()}\".");
+        return back()
+            ->with('status', "Status alterado para \"{$status->label()}\".")
+            // Acabou de concluir: oferece avisar o cliente que o carro está pronto.
+            ->with('ready_prompt', $status === AppointmentStatus::Completed && ! $appointment->ready_notified_at ? $appointment->id : null);
+    }
+
+    /** Marca o aviso de "carro pronto" e abre o WhatsApp do cliente com a mensagem. */
+    public function ready(Appointment $appointment): RedirectResponse
+    {
+        $appointment->loadMissing(['customer', 'vehicle']);
+        $appointment->update(['ready_notified_at' => now()]);
+
+        return redirect()->away($appointment->customer->whatsappUrl($appointment->readyMessage()));
     }
 
     /** Marca o lembrete como enviado e abre o WhatsApp do cliente com a mensagem pronta. */
