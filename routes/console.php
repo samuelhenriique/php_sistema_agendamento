@@ -22,6 +22,7 @@ Artisan::command('admin:sincronizar', function () {
 
     $user = User::firstOrNew(['email' => $email]);
     $user->name ??= 'Administrador';
+    $user->role = 'owner';
     $user->password = $password;
     $user->save();
 

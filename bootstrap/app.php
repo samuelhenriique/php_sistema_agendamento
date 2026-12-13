@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Atrás do proxy HTTPS da hospedagem (Railway etc.): gera links e assets com https.
         $middleware->trustProxies(at: '*');
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        $middleware->alias(['owner' => \App\Http\Middleware\EnsureOwner::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
