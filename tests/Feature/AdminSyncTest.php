@@ -71,6 +71,7 @@ class AdminSyncTest extends TestCase
         $user = User::factory()->create(['email' => 'dono@example.com', 'password' => 'antiga']);
         $this->setEnv('ADMIN_EMAIL', 'dono@example.com');
         $this->setEnv('ADMIN_PASSWORD', null);
+        config(['business.admin_password' => null]);
 
         $this->artisan('admin:sincronizar')->assertSuccessful();
 

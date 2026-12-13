@@ -12,13 +12,14 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(ServiceSeeder::class);
 
-        $email = env('ADMIN_EMAIL', 'admin@frestetica.local');
+        $email = env('ADMIN_EMAIL') ?: config('business.admin_email');
+        $adminPassword = env('ADMIN_PASSWORD') ?: config('business.admin_password');
 
-        if (env('ADMIN_PASSWORD') && ($admin = User::where('email', $email)->first())) {
+        if ($adminPassword && ($admin = User::where('email', $email)->first())) {
             // Admin já existe: mantém a senha em dia com ADMIN_PASSWORD.
-            $admin->update(['password' => env('ADMIN_PASSWORD')]);
+            $admin->update(['password' => $adminPassword]);
         } elseif (! User::where('email', $email)->exists()) {
-            $password = env('ADMIN_PASSWORD') ?: Str::password(14, symbols: false);
+            $password = $adminPassword ?: Str::password(14, symbols: false);
 
             User::create([
                 'name' => 'Administrador',
@@ -26,7 +27,7 @@ class DatabaseSeeder extends Seeder
                 'password' => $password,
             ]);
 
-            if (! env('ADMIN_PASSWORD')) {
+            if (! $adminPassword) {
                 $this->command?->warn("Admin criado: {$email} / senha: {$password}");
                 $this->command?->warn('Guarde essa senha: ela não será mostrada de novo.');
             }

@@ -1,0 +1,82 @@
+# Publicação na Hostinger (hospedagem compartilhada, sem npm nem composer no servidor).
+#
+# A cada push na main: roda os testes, instala as dependências de produção, compila o CSS/JS
+# e publica tudo pronto no branch "hostinger". A Hostinger puxa esse branch (hPanel > Git,
+# com implantação automática) e o agendador do site conclui o resto (sistema:atualizar).
+name: Publicar na Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostinger
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, gd, gmp, bcmath, sqlite3, pdo_sqlite
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dependências (com as de teste)
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: CSS e JS
+        run: |
+          npm ci
+          npm run build
+
+      - name: Testes
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+      - name: Dependências de produção
+        run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Montar pacote
+        run: |
+          # Apaga o que os testes geraram (caches, views compiladas), mantendo as pastas.
+          git clean -fdX storage bootstrap/cache
+          mkdir dist
+          rsync -a ./ dist/ \
+            --exclude .git --exclude .github --exclude node_modules --exclude tests \
+            --exclude .env --exclude '.phpunit*' --exclude docs --exclude 'database/*.sqlite'
+          # No servidor: o .env, o banco e as fotos enviadas ficam fora do Git.
+          cat > dist/.gitignore <<'IGNORE'
+          .env
+          .env.backup
+          database/*.sqlite*
+          storage/app/versao-aplicada
+          public/storage
+          public/hot
+          IGNORE
+          echo "${GITHUB_SHA::12}" > dist/.deploy-version
+
+      - name: Publicar no branch hostinger
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: hostinger
+          publish_dir: ./dist
+          enable_jekyll: true
+          user_name: github-actions[bot]
+          user_email: github-actions[bot]@users.noreply.github.com
+          commit_message: "Publica ${{ github.sha }}"

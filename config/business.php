@@ -9,6 +9,10 @@ return [
     */
 
     'name' => env('APP_NAME', 'FR Lavação & Estética'),
+
+    // Acesso do dono ao painel (aplicado por admin:sincronizar e na primeira instalação).
+    'admin_email' => env('ADMIN_EMAIL', 'admin@frestetica.local'),
+    'admin_password' => env('ADMIN_PASSWORD'),
     'tagline' => 'Cuidado em cada detalhe do seu carro',
     'whatsapp' => env('BUSINESS_WHATSAPP', '5548998335184'),
     'instagram' => env('BUSINESS_INSTAGRAM', 'fr__estetica'),

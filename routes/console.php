@@ -11,8 +11,8 @@ Artisan::command('inspire', function () {
 
 // Usado no deploy: deixa o admin (ADMIN_EMAIL) com a senha de ADMIN_PASSWORD, criando se preciso.
 Artisan::command('admin:sincronizar', function () {
-    $email = env('ADMIN_EMAIL', 'admin@frestetica.local');
-    $password = env('ADMIN_PASSWORD');
+    $email = env('ADMIN_EMAIL') ?: config('business.admin_email');
+    $password = env('ADMIN_PASSWORD') ?: config('business.admin_password');
 
     if (! $password) {
         $this->info('ADMIN_PASSWORD não definida: a senha do admin não foi alterada.');
@@ -35,3 +35,7 @@ Schedule::command('agenda:resumo')->dailyAt(config('business.daily_agenda_at', '
 
 // Lembrete do dia anterior aos clientes que informaram e-mail.
 Schedule::command('lembretes:enviar')->dailyAt(config('business.reminders_at', '10:00'))->timezone(config('app.timezone'));
+
+// Hospedagem compartilhada (Hostinger): conclui cada publicação sozinho (migrations, caches...).
+// Só age quando chega uma versão nova ou o .env muda; no resto do tempo não faz nada.
+Schedule::command('sistema:atualizar')->everyMinute()->withoutOverlapping(10);

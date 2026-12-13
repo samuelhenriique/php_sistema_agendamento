@@ -1,0 +1,13 @@
+# Hostinger: o domínio aponta para esta pasta (public_html), mas o Laravel serve só a pasta public/.
+# Tudo é redirecionado internamente para public/, então .env, banco e código nunca ficam acessíveis.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Segurança extra caso o mod_rewrite falhe.
+<FilesMatch "^\.env|\.(sqlite|log)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes
