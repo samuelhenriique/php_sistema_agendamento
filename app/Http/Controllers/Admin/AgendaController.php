@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\AppointmentStatus;
+use App\Enums\StatusAgendamento;
 use App\Http\Controllers\Controller;
-use App\Models\Appointment;
-use App\Services\Availability;
+use App\Models\Agendamento;
+use App\Services\Disponibilidade;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -17,7 +17,7 @@ class AgendaController extends Controller
     /** Altura de uma hora na grade, em pixels. */
     public const HOUR_PX = 72;
 
-    public function __invoke(Request $request, Availability $availability): View
+    public function __invoke(Request $request, Disponibilidade $availability): View
     {
         $data = $request->validate([
             'date' => ['nullable', 'date_format:Y-m-d'],
@@ -33,10 +33,10 @@ class AgendaController extends Controller
             ? collect(range(0, 6))->map(fn ($i) => $date->copy()->startOfWeek(Carbon::MONDAY)->addDays($i))
             : collect([$date->copy()]);
 
-        $appointments = Appointment::query()
+        $appointments = Agendamento::query()
             ->with(['customer', 'vehicle', 'services'])
             ->whereBetween('starts_at', [$days->first()->copy()->startOfDay(), $days->last()->copy()->endOfDay()])
-            ->when(! $showCanceled, fn ($q) => $q->whereIn('status', AppointmentStatus::blockingValues()))
+            ->when(! $showCanceled, fn ($q) => $q->whereIn('status', StatusAgendamento::blockingValues()))
             ->orderBy('starts_at')
             ->get();
 
@@ -57,7 +57,7 @@ class AgendaController extends Controller
             'items' => $this->layout($appointments->filter(fn ($a) => $a->starts_at->isSameDay($d))->values(), $d, $fromHour),
         ]);
 
-        return view('admin.agenda.index', [
+        return view('admin.agenda.lista', [
             'view' => $view,
             'date' => $date,
             'columns' => $columns,
@@ -76,7 +76,7 @@ class AgendaController extends Controller
     /**
      * Posição de cada agendamento na grade. Horários que se sobrepõem ficam lado a lado (colunas).
      *
-     * @return Collection<int, array{appointment: Appointment, top: float, height: float, lane: int, lanes: int}>
+     * @return Collection<int, array{appointment: Agendamento, top: float, height: float, lane: int, lanes: int}>
      */
     private function layout(Collection $appointments, Carbon $day, int $fromHour): Collection
     {

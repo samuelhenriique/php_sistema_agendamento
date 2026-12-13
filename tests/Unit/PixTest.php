@@ -16,9 +16,9 @@ class PixTest extends TestCase
     public function test_payload_has_key_amount_name_city_and_valid_crc(): void
     {
         config([
-            'business.pix.key' => 'fr@example.com',
-            'business.pix.name' => 'FR Estética',
-            'business.pix.city' => 'São José',
+            'negocio.pix.key' => 'fr@example.com',
+            'negocio.pix.name' => 'FR Estética',
+            'negocio.pix.city' => 'São José',
         ]);
 
         $payload = Pix::payload(13000, 'XUMEGD9G');
@@ -34,7 +34,7 @@ class PixTest extends TestCase
 
     public function test_disabled_without_key(): void
     {
-        config(['business.pix.key' => null]);
+        config(['negocio.pix.key' => null]);
 
         $this->assertFalse(Pix::enabled());
     }

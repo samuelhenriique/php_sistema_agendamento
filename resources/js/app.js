@@ -1,12 +1,12 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import intersect from '@alpinejs/intersect';
-import booking from './booking';
-import reviewCarousel from './review-carousel';
-import sectionNav from './section-nav';
-import { adminBooking, slotPicker } from './admin-booking';
-import adminApp, { registerAdminWorker } from './admin-app';
-import { initAdminTouch } from './admin-touch';
+import booking from './agendamento';
+import reviewCarousel from './carrossel-avaliacoes';
+import sectionNav from './navegacao-secoes';
+import { adminBooking, slotPicker } from './painel-agendamento';
+import adminApp, { registerAdminWorker } from './painel-app';
+import { initAdminTouch } from './painel-toque';
 
 Alpine.plugin(collapse);
 Alpine.plugin(intersect);

@@ -16,14 +16,14 @@ class Pix
 {
     public static function enabled(): bool
     {
-        return filled(config('business.pix.key'));
+        return filled(config('negocio.pix.key'));
     }
 
     public static function payload(int $amountCents, string $txid = '***'): string
     {
-        $key = trim((string) config('business.pix.key'));
-        $name = self::clean(config('business.pix.name'), 25);
-        $city = self::clean(config('business.pix.city') ?: 'BRASIL', 15);
+        $key = trim((string) config('negocio.pix.key'));
+        $name = self::clean(config('negocio.pix.name'), 25);
+        $city = self::clean(config('negocio.pix.city') ?: 'BRASIL', 15);
         $txid = substr(preg_replace('/[^A-Za-z0-9]/', '', $txid) ?: '***', 0, 25);
 
         $payload = self::field('00', '01')
