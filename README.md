@@ -24,7 +24,16 @@ Site e sistema de agendamento online da [FR Lavação & Estética](https://www.i
 
 - Login com limite de tentativas.
 - Visão geral: agenda do dia, próximos dias, pendentes, faturamento e previsão do mês.
-- Agendamentos: filtros, busca por nome, telefone, placa ou código, e mudança de status (pendente, confirmado, em andamento, concluído, cancelado, não compareceu).
+- Agenda visual do dia e da semana: os carros em blocos coloridos pelo status, horários fechados, bloqueios e a linha de "agora".
+- Agendamentos: filtros, busca por nome, telefone, placa ou nº do agendamento, e mudança de status (pendente, confirmado, em andamento, concluído, cancelado, não compareceu). Botões rápidos em cada linha: Confirmar → Chegou → Pronto, e WhatsApp do cliente.
+- Carro pronto: ao concluir, o painel oferece avisar o cliente pelo WhatsApp com a mensagem pronta (total, forma de pagamento e até que horas buscar).
+- Painel instalável no celular (app na tela inicial) com notificação de novo agendamento, confirmação e cancelamento (Web Push, sem serviço pago).
+- Fotos de antes e depois em cada atendimento, tiradas pelo celular, com publicação na galeria do site em um toque.
+- Anotações internas no cliente (ex.: "prefere sem pretinho no pneu"), que aparecem sempre que ele agenda.
+- Despesas e lucro do mês, por categoria.
+- Planilhas (CSV para Excel e Google Planilhas): agendamentos, clientes e despesas por período.
+- Configurações pelo painel: WhatsApp, endereço, Pix, horário de funcionamento e regras da agenda, sem editar arquivos.
+- Usuários: o dono cria logins para a equipe. Funcionário vê agenda, agendamentos, clientes e bloqueios, sem números, preços nem configurações. Cada um troca a própria senha em "Minha conta".
 - Novo agendamento pelo painel, para clientes do WhatsApp ou que chegam na hora: busca o cliente pelo telefone, mostra os horários livres e permite encaixe.
 - Remarcação e ajuste do valor final (desconto ou extra).
 - Bloqueios da agenda: folga de um dia ou de um período, pausas fixas (como almoço) e feriados nacionais fechados automaticamente, com opção de liberar.
@@ -133,6 +142,10 @@ O resumo diário e o lembrete aos clientes usam o agendador do Laravel. No servi
 ```
 
 Para enviar na hora: `php artisan agenda:resumo` (amanhã) ou `php artisan agenda:resumo --today`.
+
+### Notificações no celular
+
+No painel, em Visão geral ou em Configurações, toque em **Ativar avisos** (no iPhone, antes instale o painel: Compartilhar → Adicionar à Tela de Início). As chaves de envio são geradas sozinhas e ficam no banco. Precisa de HTTPS, então funciona no Railway e em `localhost`. No Windows, o PHP só consegue criptografar as notificações se a variável `OPENSSL_CONF` apontar para o `openssl.cnf` da pasta do PHP (`extras/ssl/openssl.cnf`); no Railway (Linux) não precisa de nada.
 
 ### Lembrete do dia anterior
 
