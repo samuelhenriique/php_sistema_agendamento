@@ -31,34 +31,40 @@
         @endforelse
     </ul>
 
-    <div class="card mt-6 hidden overflow-hidden md:block">
+    @php $dono = auth()->user()->isOwner(); @endphp
+    <p class="mt-6 hidden text-sm text-zinc-500 md:block">Clique em um cliente para ver o histórico, os veículos e as anotações.</p>
+    <div class="card mt-3 hidden overflow-hidden md:block">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-zinc-200 bg-zinc-50 text-xs font-medium text-zinc-500 uppercase">
+                <thead class="border-b border-zinc-200 bg-zinc-50 text-xs font-medium whitespace-nowrap text-zinc-500 uppercase">
                     <tr>
-                        <th class="px-5 py-3">Cliente</th>
-                        <th class="px-5 py-3">Telefone</th>
-                        <th class="px-5 py-3 text-right">Agendamentos</th>
-                        <th class="px-5 py-3 text-right">Total gasto</th>
-                        <th class="px-5 py-3">Última visita</th>
+                        <th class="px-4 py-3">Cliente</th>
+                        <th class="px-4 py-3">Telefone</th>
+                        <th class="px-4 py-3 text-right">Agendamentos</th>
+                        @if ($dono)<th class="px-4 py-3 text-right">Total gasto</th>@endif
+                        <th class="px-4 py-3">Última visita</th>
+                        <th class="px-4 py-3"><span class="sr-only">Abrir</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100">
                     @forelse ($customers as $c)
-                        <tr class="hover:bg-zinc-50">
-                            <td class="px-5 py-3.5">
-                                <a href="{{ route('admin.customers.show', $c) }}" class="flex items-center gap-3 font-medium text-zinc-900 hover:text-brand-700">
+                        <tr class="group cursor-pointer transition hover:bg-brand-50/60" onclick="if (!event.target.closest('a')) window.location='{{ route('admin.customers.show', $c) }}'">
+                            <td class="px-4 py-3.5">
+                                <a href="{{ route('admin.customers.show', $c) }}" class="flex items-center gap-3 font-medium text-zinc-900 group-hover:text-brand-700">
                                     <span class="grid size-8 shrink-0 place-items-center rounded-full bg-ink-950 text-xs font-semibold text-brand-400">{{ mb_strtoupper(mb_substr($c->name, 0, 1)) }}</span>
                                     {{ $c->name }}
                                 </a>
                             </td>
-                            <td class="px-5 py-3.5 text-zinc-600">{{ $c->formattedPhone() }}</td>
-                            <td class="px-5 py-3.5 text-right text-zinc-600">{{ $c->appointments_count }}</td>
-                            <td class="px-5 py-3.5 text-right font-medium text-zinc-900">{{ \App\Support\Dinheiro::format((int) $c->spent_cents) }}</td>
-                            <td class="px-5 py-3.5 text-zinc-600">{{ $c->last_visit ? \Illuminate\Support\Carbon::parse($c->last_visit)->format('d/m/Y') : '—' }}</td>
+                            <td class="px-4 py-3.5 whitespace-nowrap text-zinc-600">{{ $c->formattedPhone() }}</td>
+                            <td class="px-4 py-3.5 text-right text-zinc-600">{{ $c->appointments_count }}</td>
+                            @if ($dono)<td class="px-4 py-3.5 text-right font-medium text-zinc-900">{{ \App\Support\Dinheiro::format((int) $c->spent_cents) }}</td>@endif
+                            <td class="px-4 py-3.5 text-zinc-600">{{ $c->last_visit ? \Illuminate\Support\Carbon::parse($c->last_visit)->format('d/m/Y') : '—' }}</td>
+                            <td class="px-4 py-3.5 text-right">
+                                <span class="inline-flex items-center gap-1 text-sm font-medium whitespace-nowrap text-zinc-400 transition group-hover:text-brand-700"><span class="max-xl:sr-only">Ver ficha</span> <x-icone name="chevron-right" class="size-4 transition group-hover:translate-x-0.5"/></span>
+                            </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-5 py-14 text-center text-zinc-500">Nenhum cliente encontrado.</td></tr>
+                        <tr><td colspan="{{ $dono ? 6 : 5 }}" class="px-5 py-14 text-center text-zinc-500">Nenhum cliente encontrado.</td></tr>
                     @endforelse
                 </tbody>
             </table>

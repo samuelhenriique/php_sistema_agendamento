@@ -69,6 +69,18 @@ class FerramentasPainelTest extends TestCase
         return Usuario::factory()->create(['role' => 'staff']);
     }
 
+    public function test_lista_de_clientes_mostra_que_a_linha_abre_a_ficha_e_esconde_valores_do_funcionario(): void
+    {
+        $a = $this->appointment('2026-12-01 10:00', StatusAgendamento::Completed);
+
+        $this->actingAs($this->owner)->get(route('admin.customers.index'))
+            ->assertOk()->assertSee('Ver ficha')->assertSee('Total gasto')
+            ->assertSee("window.location='".route('admin.customers.show', $a->customer)."'", false);
+
+        $this->actingAs($this->staff())->get(route('admin.customers.index'))
+            ->assertOk()->assertSee('Ver ficha')->assertDontSee('Total gasto')->assertDontSee('R$ 80,00');
+    }
+
     // 1. Agenda visual
 
     public function test_agenda_shows_day_and_week_with_blocks_in_the_right_place(): void
