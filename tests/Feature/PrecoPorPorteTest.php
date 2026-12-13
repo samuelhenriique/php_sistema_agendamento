@@ -77,7 +77,7 @@ class PrecoPorPorteTest extends TestCase
 
     public function test_vehicle_size_is_required(): void
     {
-        $this->book('', ['lavacao-simples'])->assertSessionHasErrors(['vehicle_size' => 'Escolha o porte do carro.']);
+        $this->book('', ['lavacao-simples'])->assertSessionHasErrors(['vehicle_size' => 'Escolha o porte do carro ou moto.']);
         $this->book('enorme', ['lavacao-simples'])->assertSessionHasErrors('vehicle_size');
     }
 
@@ -91,7 +91,7 @@ class PrecoPorPorteTest extends TestCase
     {
         $this->get('/')
             ->assertSeeInOrder(['Lavação simples', 'R$ 60,00', 'R$ 80,00', 'R$ 90,00'])
-            ->assertSee('Qual o porte do carro?')
+            ->assertSee('Qual o seu veículo?')
             ->assertSee('Serviços adicionais');
     }
 

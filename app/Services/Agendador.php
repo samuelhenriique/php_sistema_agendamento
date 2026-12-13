@@ -36,6 +36,13 @@ class Agendador
 
         // Preço de cada serviço para o porte do carro (null = a definir, só sob consulta).
         $size = $data['vehicle_size'];
+
+        if ($wrong = $services->first(fn (Servico $s) => ! $s->fitsVehicle($size))) {
+            throw ValidationException::withMessages([
+                'services' => $wrong->isMoto() ? "{$wrong->name} é só para moto." : "{$wrong->name} é só para carro.",
+            ]);
+        }
+
         $prices = $services->mapWithKeys(fn (Servico $s) => [$s->id => $s->priceFor($size)]);
 
         $admin = (bool) ($options['admin'] ?? false);

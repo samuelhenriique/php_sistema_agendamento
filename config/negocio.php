@@ -40,6 +40,8 @@ return [
         'small' => ['label' => 'Carro pequeno', 'short' => 'Pequeno', 'hint' => 'Hatch e sedã compacto'],
         'medium' => ['label' => 'Carro médio', 'short' => 'Médio', 'hint' => 'Sedã médio e SUV compacto'],
         'large' => ['label' => 'Camionete', 'short' => 'Camionete', 'hint' => 'Picape e SUV grande'],
+        // Moto: só vê os serviços da categoria "motos" (e carro não vê os de moto).
+        'moto' => ['label' => 'Moto', 'short' => 'Moto', 'hint' => 'Qualquer moto'],
     ],
 
     // Resumo curto usado em títulos e selos.

@@ -29,7 +29,7 @@
                     <input id="price" name="price" inputmode="decimal" :disabled="sized" value="{{ old('price', $service->exists && ! $service->hasSizePricing() ? number_format($service->price_cents / 100, 2, ',', '') : '') }}" class="field" placeholder="R$ 60,00">
                 </div>
                 <div x-show="sized" x-cloak class="mt-2 grid grid-cols-3 gap-3">
-                    @foreach (config('negocio.vehicle_sizes') as $size => $s)
+                    @foreach (\App\Models\Servico::carSizes() as $size => $s)
                         @php $current = $service->hasSizePricing() ? ($service->size_prices[$size] ?? null) : null; @endphp
                         <div>
                             <label for="price_{{ $size }}" class="text-xs font-medium text-zinc-600">{{ $s['label'] }}</label>

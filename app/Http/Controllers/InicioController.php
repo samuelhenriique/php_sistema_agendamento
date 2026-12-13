@@ -44,6 +44,7 @@ class InicioController extends Controller
                 'iconPaths' => config('icones.paths.'.$s->icon, config('icones.paths.sparkles')),
                 'price' => $s->price_cents,
                 'prices' => $s->hasSizePricing() ? $s->priceTable() : null,
+                'moto' => $s->isMoto(),
                 'duration' => $s->duration_minutes,
             ])->values(),
             'bookingZones' => $zones->map(fn (ZonaEntrega $z) => [

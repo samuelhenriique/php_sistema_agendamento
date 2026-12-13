@@ -74,7 +74,11 @@ export const adminBooking = (config) => ({
     init() {
         this.$watch('date', () => this.load());
         this.$watch('selected', () => this.load(true));
-        this.$watch('size', () => this.load(true));
+        this.$watch('size', () => {
+            // Moto só com serviços de moto (e carro só com os de carro).
+            this.selected = this.selected.filter((id) => this.fits(this.services.find((s) => s.id === id)));
+            this.load(true);
+        });
         if (this.date) this.load(true);
         if (this.phone) this.lookup();
     },
@@ -85,6 +89,14 @@ export const adminBooking = (config) => ({
 
     get chosen() {
         return this.services.filter((s) => this.selected.includes(s.id));
+    },
+
+    fits(s) {
+        return !s || !this.size || (this.size === 'moto') === Boolean(s.moto);
+    },
+
+    get visibleServices() {
+        return this.services.filter((s) => this.fits(s));
     },
 
     priceOf(s) {

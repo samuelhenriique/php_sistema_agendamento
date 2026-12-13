@@ -113,6 +113,7 @@ class AgendamentoController extends Controller
                     'duration' => $s->duration_minutes,
                     'price' => $s->price_cents,
                     'prices' => $s->hasSizePricing() ? $s->priceTable() : null,
+                    'moto' => $s->isMoto(),
                 ])->values(),
                 'sizes' => config('negocio.vehicle_sizes'),
                 'slotsUrl' => route('admin.appointments.slots'),

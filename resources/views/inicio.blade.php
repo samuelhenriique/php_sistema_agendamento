@@ -157,7 +157,7 @@
                 <div class="hidden shrink-0 lg:block">
                     <p class="mb-2 text-xs font-medium text-zinc-500">Porte do carro</p>
                     <div class="grid grid-cols-3 gap-1 rounded-2xl bg-white p-1 ring-1 ring-zinc-200" role="radiogroup" aria-label="Porte do carro">
-                        @foreach (config('negocio.vehicle_sizes') as $value => $s)
+                        @foreach (\App\Models\Servico::carSizes() as $value => $s)
                             <button type="button" role="radio" @click="size = '{{ $value }}'; $dispatch('pick-size', '{{ $value }}')" :aria-checked="size === '{{ $value }}'"
                                     :class="size === '{{ $value }}' ? 'bg-ink-950 text-white shadow-sm' : 'text-zinc-600 hover:bg-zinc-100'"
                                     class="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition">
@@ -172,7 +172,7 @@
             {{-- Celular e tablet: porte e categorias ficam presos no topo enquanto a lista rola --}}
             <div class="sticky top-28 z-20 -mx-5 mt-5 bg-zinc-50/95 px-5 pt-2 pb-3 backdrop-blur md:top-16 lg:hidden">
                 <div class="grid grid-cols-3 gap-1 rounded-xl bg-white p-1 ring-1 ring-zinc-200" role="radiogroup" aria-label="Porte do carro">
-                    @foreach (config('negocio.vehicle_sizes') as $value => $s)
+                    @foreach (\App\Models\Servico::carSizes() as $value => $s)
                         <button type="button" role="radio" @click="size = '{{ $value }}'; $dispatch('pick-size', '{{ $value }}')" :aria-checked="size === '{{ $value }}'"
                                 :class="size === '{{ $value }}' ? 'bg-ink-950 text-white shadow-sm' : 'text-zinc-600'"
                                 class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-[13px] font-semibold transition">
@@ -523,14 +523,14 @@
 
                     {{-- Passo 1: serviços --}}
                     <div x-show="step === 1" x-transition:enter="passo-transicao" x-transition:enter-start="passo-inicio">
-                        <h3 class="font-display text-lg font-semibold text-zinc-900">Qual o porte do carro?</h3>
+                        <h3 class="font-display text-lg font-semibold text-zinc-900">Qual o seu veículo?</h3>
                         <p class="mt-1 text-sm text-zinc-500">O preço de alguns serviços muda conforme o tamanho.</p>
-                        <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+                        <div class="mt-4 grid grid-cols-4 gap-1.5 sm:gap-3">
                             @foreach (config('negocio.vehicle_sizes') as $value => $s)
                                 <button type="button" @click="size = '{{ $value }}'"
                                         class="flex flex-col items-center gap-1 rounded-xl px-2 py-3 text-center ring-1 transition sm:py-4"
                                         :class="size === '{{ $value }}' ? 'bg-brand-50/60 ring-2 ring-brand-600' : 'ring-zinc-200 hover:ring-zinc-300'">
-                                    <x-icone name="car" class="{{ ['small' => 'size-5', 'medium' => 'size-6', 'large' => 'size-7'][$value] ?? 'size-6' }}" ::class="size === '{{ $value }}' ? 'text-brand-600' : 'text-zinc-400'"/>
+                                    <x-icone :name="$value === 'moto' ? 'moto' : 'car'" class="{{ ['small' => 'size-5', 'medium' => 'size-6', 'large' => 'size-7'][$value] ?? 'size-6' }}" ::class="size === '{{ $value }}' ? 'text-brand-600' : 'text-zinc-400'"/>
                                     <span class="text-sm leading-tight font-semibold text-zinc-900"><span class="sm:hidden">{{ $s['short'] }}</span><span class="hidden sm:inline">{{ $s['label'] }}</span></span>
                                     <span class="hidden text-xs text-zinc-500 sm:block">{{ $s['hint'] }}</span>
                                 </button>
@@ -542,7 +542,7 @@
                         <p class="mt-1 text-sm text-zinc-500">Pode escolher mais de um.</p>
 
                         <div class="mt-4 grid gap-2.5 sm:mt-6 sm:grid-cols-2 sm:gap-3">
-                            <template x-for="service in services" :key="service.id">
+                            <template x-for="service in visibleServices" :key="service.id">
                                 <button type="button" @click="toggle(service.id)" :aria-pressed="isSelected(service.id)"
                                         class="flex items-start gap-3 rounded-2xl p-4 text-left ring-1 transition active:scale-[0.99]"
                                         :class="isSelected(service.id) ? 'bg-brand-50/60 ring-2 ring-brand-500' : 'bg-white ring-zinc-200 hover:ring-zinc-300'">

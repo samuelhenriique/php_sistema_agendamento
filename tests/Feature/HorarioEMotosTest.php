@@ -66,4 +66,34 @@ class HorarioEMotosTest extends TestCase
 
         $this->get('/')->assertOk()->assertSeeText('Motos')->assertSeeText('Polimento de moto')->assertSeeText('R$ 150');
     }
+    private function agendar(string $porte, array $slugs)
+    {
+        return $this->post("/agendar", [
+            "vehicle_size" => $porte,
+            "services" => Servico::whereIn("slug", $slugs)->pluck("id")->all(),
+            "name" => "Rafael Costa",
+            "phone" => "48999995555",
+            "vehicle_model" => "CG 160",
+            "date" => "2026-12-14",
+            "time" => "09:00",
+            "payment_method" => "pix",
+        ]);
+    }
+
+    public function test_moto_agenda_servico_de_moto_e_nao_de_carro(): void
+    {
+        $this->agendar("moto", ["polimento-de-moto"])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame(15000, \App\Models\Agendamento::latest("id")->first()->total_cents);
+
+        $this->agendar("moto", ["lavacao-simples"])->assertSessionHasErrors(["services" => "Lavação simples é só para carro."]);
+        $this->agendar("small", ["lavacao-de-moto"])->assertSessionHasErrors(["services" => "Lavação de moto é só para moto."]);
+    }
+
+    public function test_moto_aparece_como_opcao_no_agendamento_e_nao_na_tabela_de_precos(): void
+    {
+        $this->assertArrayNotHasKey("moto", Servico::carSizes());
+        $this->assertSame(["small", "medium", "large"], array_keys(Servico::where("slug", "lavacao-simples")->first()->priceTable()));
+
+        $this->get("/")->assertOk()->assertSeeText("Qual o seu veículo?")->assertSee("\u0022moto\u0022:true", false);
+    }
 }

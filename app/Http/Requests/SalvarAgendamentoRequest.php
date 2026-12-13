@@ -45,8 +45,8 @@ class SalvarAgendamentoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'vehicle_size.required' => 'Escolha o porte do carro.',
-            'vehicle_size.in' => 'Escolha o porte do carro.',
+            'vehicle_size.required' => 'Escolha o porte do carro ou moto.',
+            'vehicle_size.in' => 'Escolha o porte do carro ou moto.',
             'services.required' => 'Escolha pelo menos um serviço.',
             'plate.regex' => 'Placa inválida. Use o formato ABC-1234 ou ABC1D23.',
             'date.after_or_equal' => 'Escolha uma data a partir de hoje.',

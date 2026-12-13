@@ -97,12 +97,18 @@ export default (config) => ({
             if (this.date) this.loadSlots();
         });
 
-        // Trocou o porte: tira serviços que são sob consulta nesse porte.
+        // Trocou o porte: tira serviços de outro veículo (moto x carro) e os sob consulta nesse porte.
         this.$watch('size', () => {
-            const blocked = this.chosen.filter((s) => this.priceOf(s) === null);
+            const other = this.chosen.filter((s) => !this.fits(s));
+            const blocked = this.chosen.filter((s) => this.fits(s) && this.priceOf(s) === null);
+            if (other.length || blocked.length) {
+                const out = [...other, ...blocked];
+                this.selected = this.selected.filter((id) => !out.some((s) => s.id === id));
+            }
             if (blocked.length) {
-                this.selected = this.selected.filter((id) => !blocked.some((s) => s.id === id));
                 this.stepError = `${blocked.map((s) => s.name).join(', ')}: sob consulta para ${this.sizeLabel.toLowerCase()}. Fale no WhatsApp.`;
+            } else if (other.length) {
+                this.stepError = `Tiramos ${other.map((s) => s.name).join(', ')}: ${other[0].moto ? 'é só para moto' : 'é só para carro'}.`;
             }
         });
 
@@ -115,6 +121,15 @@ export default (config) => ({
     // --- Serviços -------------------------------------------------------
     isSelected(id) {
         return this.selected.includes(id);
+    },
+
+    /** Moto só vê serviços de moto; carro só os de carro. Sem veículo escolhido: todos. */
+    fits(s) {
+        return !this.size || (this.size === 'moto') === Boolean(s.moto);
+    },
+
+    get visibleServices() {
+        return this.services.filter((s) => this.fits(s));
     },
 
     /** Preço do serviço no porte escolhido; null = sob consulta. Sem porte: o menor. */
@@ -151,7 +166,10 @@ export default (config) => ({
 
     /** Vindo de um atalho do topo: marca o serviço e volta ao passo 1. */
     preselect(id, size) {
-        if (size && !this.size) this.size = size;
+        const s = this.services.find((x) => x.id === id);
+        if (s?.moto) this.size = 'moto';
+        else if (this.size === 'moto') this.size = '';
+        if (size && !this.size && !s?.moto) this.size = size;
         if (!this.isSelected(id)) this.selected = [...this.selected, id];
         this.stepError = '';
         this.step = 1;
