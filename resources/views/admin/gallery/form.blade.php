@@ -1,9 +1,6 @@
-<x-layouts.admin :title="$item->exists ? 'Editar foto' : 'Nova foto'">
-    <x-slot:actions>
-        <a href="{{ route('admin.gallery.index') }}" class="btn-ghost btn-sm"><x-icon name="arrow-left" class="size-4"/> Voltar</a>
-    </x-slot:actions>
+<x-layouts.admin :title="$item->exists ? 'Editar foto' : 'Nova foto'" :back="route('admin.gallery.index')">
 
-    <form method="POST" enctype="multipart/form-data" action="{{ $item->exists ? route('admin.gallery.update', $item) : route('admin.gallery.store') }}" class="card max-w-3xl space-y-6 p-6 sm:p-8">
+    <form method="POST" enctype="multipart/form-data" action="{{ $item->exists ? route('admin.gallery.update', $item) : route('admin.gallery.store') }}" class="card max-w-3xl space-y-6 p-5 sm:p-8">
         @csrf
         @if ($item->exists) @method('PUT') @endif
 

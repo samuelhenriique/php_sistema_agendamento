@@ -1,9 +1,6 @@
-<x-layouts.admin :title="$service->exists ? 'Editar serviço' : 'Novo serviço'">
-    <x-slot:actions>
-        <a href="{{ route('admin.services.index') }}" class="btn-ghost btn-sm"><x-icon name="arrow-left" class="size-4"/> Voltar</a>
-    </x-slot:actions>
+<x-layouts.admin :title="$service->exists ? 'Editar serviço' : 'Novo serviço'" :back="route('admin.services.index')">
 
-    <form method="POST" action="{{ $service->exists ? route('admin.services.update', $service) : route('admin.services.store') }}" class="card max-w-3xl space-y-6 p-6 sm:p-8">
+    <form method="POST" action="{{ $service->exists ? route('admin.services.update', $service) : route('admin.services.store') }}" class="card max-w-3xl space-y-6 p-5 sm:p-8">
         @csrf
         @if ($service->exists) @method('PUT') @endif
 

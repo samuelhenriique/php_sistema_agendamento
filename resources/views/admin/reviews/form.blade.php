@@ -1,9 +1,6 @@
-<x-layouts.admin :title="$review->exists ? 'Editar depoimento' : 'Novo depoimento'">
-    <x-slot:actions>
-        <a href="{{ route('admin.reviews.index') }}" class="btn-ghost btn-sm"><x-icon name="arrow-left" class="size-4"/> Voltar</a>
-    </x-slot:actions>
+<x-layouts.admin :title="$review->exists ? 'Editar depoimento' : 'Novo depoimento'" :back="route('admin.reviews.index')">
 
-    <form method="POST" action="{{ $review->exists ? route('admin.reviews.update', $review) : route('admin.reviews.store') }}" class="card max-w-2xl space-y-6 p-6 sm:p-8">
+    <form method="POST" action="{{ $review->exists ? route('admin.reviews.update', $review) : route('admin.reviews.store') }}" class="card max-w-2xl space-y-6 p-5 sm:p-8">
         @csrf
         @if ($review->exists) @method('PUT') @endif
 

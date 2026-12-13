@@ -1,7 +1,4 @@
-<x-layouts.admin title="Novo agendamento">
-    <x-slot:actions>
-        <a href="{{ route('admin.appointments.index') }}" class="btn-ghost btn-sm"><x-icon name="arrow-left" class="size-4"/> Voltar</a>
-    </x-slot:actions>
+<x-layouts.admin title="Novo agendamento" :back="route('admin.appointments.index')">
 
     <form method="POST" action="{{ route('admin.appointments.store') }}" x-data="adminBooking(@js($config))"
           class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -18,7 +15,7 @@
             @endif
 
             {{-- Cliente --}}
-            <section class="card space-y-5 p-6">
+            <section class="card space-y-5 p-5 sm:p-6">
                 <h2 class="font-display font-semibold text-zinc-900">Cliente</h2>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
@@ -40,7 +37,7 @@
             </section>
 
             {{-- Carro --}}
-            <section class="card space-y-5 p-6">
+            <section class="card space-y-5 p-5 sm:p-6">
                 <h2 class="font-display font-semibold text-zinc-900">Carro</h2>
                 <div class="flex flex-wrap gap-2" x-show="vehicles.length" x-cloak>
                     <template x-for="v in vehicles" :key="v.model + v.plate">
@@ -68,7 +65,7 @@
             </section>
 
             {{-- Serviços --}}
-            <section class="card p-6">
+            <section class="card p-5 sm:p-6">
                 <h2 class="font-display font-semibold text-zinc-900">Serviços</h2>
                 <div class="mt-4 grid gap-2 sm:grid-cols-2">
                     <template x-for="s in services" :key="s.id">
@@ -88,7 +85,7 @@
             </section>
 
             {{-- Data e horário --}}
-            <section class="card space-y-4 p-6">
+            <section class="card space-y-4 p-5 sm:p-6">
                 <h2 class="font-display font-semibold text-zinc-900">Data e horário</h2>
                 <div class="grid gap-4 sm:grid-cols-[200px_1fr] sm:items-end">
                     <div>
@@ -121,7 +118,7 @@
                 </template>
             </section>
 
-            <section class="card grid gap-5 p-6 sm:grid-cols-2">
+            <section class="card grid gap-5 p-5 sm:p-6 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label for="address" class="field-label">Endereço <span class="font-normal text-zinc-400">(se for buscar o carro)</span></label>
                     <input id="address" name="address" value="{{ old('address') }}" class="field">
@@ -135,7 +132,7 @@
 
         {{-- Resumo --}}
         <aside class="space-y-4 lg:sticky lg:top-6 lg:self-start">
-            <div class="card space-y-4 p-6">
+            <div class="card space-y-4 p-5 sm:p-6">
                 <h2 class="font-display font-semibold text-zinc-900">Resumo</h2>
                 <ul class="space-y-1.5 text-sm" x-show="chosen.length">
                     <template x-for="s in chosen" :key="s.id">

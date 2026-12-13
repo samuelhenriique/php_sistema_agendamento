@@ -1,9 +1,27 @@
 <x-layouts.admin title="Serviços">
     <x-slot:actions>
-        <a href="{{ route('admin.services.create') }}" class="btn-dark btn-sm"><x-icon name="plus" class="size-4"/> Novo serviço</a>
+        <a href="{{ route('admin.services.create') }}" class="btn-dark btn-sm"><x-icon name="plus" class="size-4"/> Novo<span class="max-sm:hidden"> serviço</span></a>
     </x-slot:actions>
 
-    <div class="card overflow-hidden">
+    {{-- Celular: lista em cartões --}}
+    <ul class="card divide-y divide-zinc-100 overflow-hidden md:hidden">
+        @forelse ($services as $service)
+            <li @class(['flex items-center gap-3 py-3 pr-2 pl-4', 'opacity-60' => ! $service->active])>
+                <a href="{{ route('admin.services.edit', $service) }}" class="flex min-w-0 flex-1 items-center gap-3">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><x-icon :name="$service->icon" class="size-5"/></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="flex items-center gap-2"><span class="truncate font-medium text-zinc-900">{{ $service->name }}</span>@unless ($service->active)<span class="badge shrink-0 bg-zinc-100 px-1.5 text-[10px] text-zinc-600 ring-zinc-500/20">Inativo</span>@endunless</span>
+                        <span class="block truncate text-xs text-zinc-500">{{ $service->priceLabel() }} · {{ $service->durationLabel() }} · {{ $service->categoryLabel() }}</span>
+                    </span>
+                </a>
+                <a href="{{ route('admin.services.edit', $service) }}" class="grid size-10 shrink-0 place-items-center rounded-xl text-zinc-500 active:bg-zinc-100" aria-label="Editar {{ $service->name }}"><x-icon name="pencil" class="size-4"/></a>
+            </li>
+        @empty
+            <li class="px-5 py-14 text-center text-sm text-zinc-500">Nenhum serviço cadastrado.</li>
+        @endforelse
+    </ul>
+
+    <div class="card hidden overflow-hidden md:block">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-xs font-medium text-zinc-500 uppercase">
