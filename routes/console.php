@@ -39,3 +39,6 @@ Schedule::command('lembretes:enviar')->dailyAt(config('negocio.reminders_at', '1
 // Hospedagem compartilhada (Hostinger): conclui cada publicação sozinho (migrations, caches...).
 // Só age quando chega uma versão nova ou o .env muda; no resto do tempo não faz nada.
 Schedule::command('sistema:atualizar')->everyMinute()->withoutOverlapping(10);
+
+// Cópia de segurança do banco toda madrugada (guarda as últimas 14). Veja app/Support/CopiaBanco.php.
+Schedule::command('banco:backup')->dailyAt('03:00')->timezone(config('app.timezone'));

@@ -149,6 +149,42 @@
         </div>
     </form>
 
+    {{-- Backup --}}
+    <section class="card mt-8 max-w-3xl p-5 sm:p-8" id="backup">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <h2 class="font-display text-lg font-semibold text-zinc-900">Backup do banco</h2>
+                <p class="mt-1 text-sm text-zinc-500">Clientes, agendamentos, serviços e números. O site guarda uma cópia toda madrugada (as últimas 14) e outra antes de cada atualização. De vez em quando, baixe uma e guarde fora da hospedagem, no computador ou no Google Drive.</p>
+            </div>
+            @if ($backups !== null)
+                <form method="POST" action="{{ route('admin.backup.store') }}" class="shrink-0">
+                    @csrf
+                    <button class="btn-dark w-full sm:w-auto"><x-icone name="download" class="size-4"/> Baixar backup agora</button>
+                </form>
+            @endif
+        </div>
+        @error('backup')<p class="field-error">{{ $message }}</p>@enderror
+
+        @if ($backups === null)
+            <p class="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">O backup automático funciona com o banco SQLite. Com MySQL, use o backup da própria hospedagem.</p>
+        @else
+            <ul class="mt-5 divide-y divide-zinc-100 text-sm">
+                @forelse ($backups->take(8) as $b)
+                    <li class="flex items-center gap-3 py-3">
+                        <x-icone name="{{ $b['tipo'] === 'atualizacao' ? 'arrow-up' : 'calendar' }}" class="size-4 shrink-0 text-zinc-400"/>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-zinc-800">{{ $b['data']->translatedFormat('d/m/Y \à\s H:i') }}</span>
+                            <span class="block text-xs text-zinc-500">{{ $b['tipo'] === 'atualizacao' ? 'Antes de uma atualização do site' : 'Cópia diária' }} · {{ \App\Support\CopiaBanco::tamanhoLegivel($b['tamanho']) }}</span>
+                        </span>
+                        <a href="{{ route('admin.backup.show', $b['nome']) }}" class="btn-ghost btn-sm shrink-0"><x-icone name="download" class="size-4"/> Baixar</a>
+                    </li>
+                @empty
+                    <li class="py-3 text-zinc-500">Nenhuma cópia automática ainda. A primeira é feita na próxima madrugada, ou baixe uma agora.</li>
+                @endforelse
+            </ul>
+        @endif
+    </section>
+
     {{-- Notificações --}}
     <section class="card mt-8 max-w-3xl p-5 sm:p-8">
         <h2 class="font-display text-lg font-semibold text-zinc-900">Avisos no celular</h2>

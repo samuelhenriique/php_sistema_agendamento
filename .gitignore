@@ -2,5 +2,6 @@
 .env.backup
 database/*.sqlite*
 storage/app/versao-aplicada
+storage/app/backups/
 public/storage
 public/hot

@@ -33,6 +33,7 @@ Site e sistema de agendamento online da [FR Lavação & Estética](https://www.i
 - Despesas e lucro do mês, por categoria.
 - Planilhas (CSV para Excel e Google Planilhas): agendamentos, clientes e despesas por período.
 - Configurações pelo painel: WhatsApp, endereço, Pix, horário de funcionamento e regras da agenda, sem editar arquivos.
+- Backup do banco: cópia automática toda madrugada (últimas 14) e antes de cada atualização, com botão para baixar no painel (só o dono).
 - Usuários: o dono cria logins para a equipe. Funcionário vê agenda, agendamentos, clientes e bloqueios, sem números, preços nem configurações. Cada um troca a própria senha em "Minha conta".
 - Novo agendamento pelo painel, para clientes do WhatsApp ou que chegam na hora: busca o cliente pelo telefone, mostra os horários livres e permite encaixe.
 - Remarcação e ajuste do valor final (desconto ou extra).

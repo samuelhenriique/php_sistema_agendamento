@@ -79,6 +79,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/configuracoes', [Admin\ConfiguracaoController::class, 'edit'])->name('settings.edit');
         Route::put('/configuracoes', [Admin\ConfiguracaoController::class, 'update'])->name('settings.update');
+        Route::post('/backup', [Admin\CopiaSegurancaController::class, 'store'])->middleware('throttle:6,1')->name('backup.store');
+        Route::get('/backup/{arquivo}', [Admin\CopiaSegurancaController::class, 'show'])->where('arquivo', '[A-Za-z0-9._-]+')->name('backup.show');
 
         Route::get('/usuarios', [Admin\UsuarioController::class, 'index'])->name('users.index');
         Route::post('/usuarios', [Admin\UsuarioController::class, 'store'])->name('users.store');

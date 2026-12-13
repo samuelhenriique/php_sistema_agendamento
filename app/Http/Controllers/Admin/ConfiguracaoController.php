@@ -21,6 +21,7 @@ class ConfiguracaoController extends Controller
             'values' => ConfiguracoesNegocio::current(),
             'days' => self::DAYS,
             'devices' => InscricaoPush::with('user')->latest()->get(),
+            'backups' => \App\Support\CopiaBanco::disponivel() ? \App\Support\CopiaBanco::listar() : null,
         ]);
     }
 
