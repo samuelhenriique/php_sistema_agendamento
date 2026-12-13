@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\StatusAgendamento;
 use Database\Factories\ClienteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 #[Fillable(['name', 'phone', 'email', 'notes', 'winback_at'])]
@@ -33,6 +35,46 @@ class Cliente extends Model
         return $this->hasMany(Agendamento::class, 'customer_id');
     }
 
+    /** Telefone dos clientes que pediram para apagar os dados (LGPD). */
+    public const APAGADO = 'apagado-';
+
+    public function isApagado(): bool
+    {
+        return str_starts_with((string) $this->phone, self::APAGADO);
+    }
+
+    /** Tem horário marcado daqui para frente (aí não dá para apagar ainda). */
+    public function temHorarioFuturo(): bool
+    {
+        return $this->appointments()
+            ->whereIn('status', [StatusAgendamento::Pending, StatusAgendamento::Confirmed, StatusAgendamento::InProgress])
+            ->where('starts_at', '>=', now()->startOfDay())
+            ->exists();
+    }
+
+    /**
+     * Apaga os dados pessoais a pedido do cliente (LGPD, art. 18).
+     * Os atendimentos continuam, sem nome, contato, endereço, placa, observações e fotos,
+     * para o caixa e os números da loja não mudarem.
+     */
+    public function apagarDadosPessoais(): void
+    {
+        DB::transaction(function () {
+            foreach ($this->appointments()->with('photos')->get() as $appointment) {
+                $appointment->photos->each->delete(); // apaga também os arquivos
+                $appointment->update(['address' => null, 'notes' => null]);
+            }
+            $this->vehicles()->update(['plate' => null]);
+            $this->update([
+                'name' => 'Cliente apagado',
+                'phone' => self::APAGADO.$this->id,
+                'email' => null,
+                'notes' => null,
+                'winback_at' => null,
+            ]);
+        });
+    }
+
     /** Mantém só os dígitos: "(48) 99833-5184" → "48998335184". */
     public static function normalizePhone(string $phone): string
     {
@@ -41,6 +83,10 @@ class Cliente extends Model
 
     public function formattedPhone(): string
     {
+        if ($this->isApagado()) {
+            return '—';
+        }
+
         $d = $this->phone;
 
         return match (strlen($d)) {

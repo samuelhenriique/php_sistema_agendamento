@@ -68,6 +68,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/despesas', [Admin\DespesaController::class, 'index'])->name('expenses.index');
         Route::post('/despesas', [Admin\DespesaController::class, 'store'])->name('expenses.store');
         Route::delete('/despesas/{expense}', [Admin\DespesaController::class, 'destroy'])->name('expenses.destroy');
+        Route::delete('/clientes/{customer}', [Admin\ClienteController::class, 'destroy'])->name('customers.destroy');
 
         // Planilhas (CSV para Excel / Google Planilhas)
         Route::get('/exportar/agendamentos', [Admin\ExportacaoController::class, 'appointments'])->name('export.appointments');

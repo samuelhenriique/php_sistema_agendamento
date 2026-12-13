@@ -12,8 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Atrás de proxy HTTPS (CDN ou balanceador da hospedagem): gera links e assets com https.
-        $middleware->trustProxies(at: '*');
+        // Atrás de proxy HTTPS: confia só no aviso de "é https", que não dá vantagem a ninguém.
+        // O IP do visitante (usado no limite de tentativas do login e do agendamento) vem da conexão,
+        // para ninguém fugir do limite inventando outro IP. Com CDN na frente, informe os IPs dela em TRUSTED_PROXIES.
+        $proxies = array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES'))));
+        $proxies
+            ? $middleware->trustProxies(at: $proxies)
+            : $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->append(\App\Http\Middleware\CabecalhosSeguranca::class);
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
         $middleware->alias(['owner' => \App\Http\Middleware\SomenteDono::class]);
     })

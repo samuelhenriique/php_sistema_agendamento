@@ -126,6 +126,7 @@ class Numeros
             ->withCount(['appointments as visits' => fn ($q) => $q->where('status', $completed)])
             ->withSum(['appointments as spent_cents' => fn ($q) => $q->where('status', $completed)], 'total_cents')
             ->withMax(['appointments as last_visit' => fn ($q) => $q->where('status', $completed)], 'starts_at')
+            ->where('phone', 'not like', Cliente::APAGADO.'%')
             ->whereHas('appointments', fn ($q) => $q->where('status', $completed))
             ->whereDoesntHave('appointments', fn ($q) => $q->where('status', $completed)->where('starts_at', '>=', now()->subDays($days)))
             ->whereDoesntHave('appointments', fn ($q) => $q->whereIn('status', $this->upcomingStatuses())->where('starts_at', '>=', now()))

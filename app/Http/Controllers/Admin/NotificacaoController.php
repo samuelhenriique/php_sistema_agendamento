@@ -14,7 +14,7 @@ class NotificacaoController extends Controller
     public function subscribe(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'endpoint' => ['required', 'url', 'max:1000'],
+            'endpoint' => ['required', 'url:https', 'max:1000'],
             'keys.p256dh' => ['required', 'string', 'max:200'],
             'keys.auth' => ['required', 'string', 'max:100'],
             'device' => ['nullable', 'string', 'max:120'],

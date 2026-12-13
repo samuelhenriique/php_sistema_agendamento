@@ -123,7 +123,7 @@ class ExportacaoController extends Controller
             fputcsv($out, $header, ';', '"', '');
             foreach ($rows as $row) {
                 // Evita que um texto começando com "=" vire fórmula na planilha.
-                fputcsv($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@]/', $v) ? "'".$v : $v, $row), ';', '"', '');
+                fputcsv($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v, $row), ';', '"', '');
             }
             fclose($out);
         }, $name.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

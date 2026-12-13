@@ -20,10 +20,12 @@
                     <div class="flex justify-between gap-3"><dt class="text-zinc-500">Serviços concluídos</dt><dd class="text-zinc-800">{{ $completed->count() }}</dd></div>
                     @if (auth()->user()->isOwner())<div class="flex justify-between gap-3"><dt class="text-zinc-500">Total gasto</dt><dd class="font-semibold text-zinc-900">{{ \App\Support\Dinheiro::format($completed->sum('total_cents')) }}</dd></div>@endif
                 </dl>
+                @unless ($customer->isApagado())
                 <div class="mt-5 grid grid-cols-[auto_1fr] gap-2">
                     <a href="{{ $customer->telUrl() }}" class="btn-ghost px-4"><x-icone name="phone" class="size-5"/> Ligar</a>
                     <a href="{{ $customer->whatsappUrl() }}" target="_blank" rel="noopener" class="btn bg-[#25D366] text-white hover:bg-[#1ebe5b]"><x-marca name="whatsapp" class="size-5"/> WhatsApp</a>
                 </div>
+                @endunless
             </section>
 
             <x-admin.anotacoes-cliente :customer="$customer"/>
@@ -39,6 +41,21 @@
                     @endforeach
                 </ul>
             </section>
+
+            @if (auth()->user()->isOwner() && ! $customer->isApagado())
+                <section class="card p-5 sm:p-6">
+                    <h3 class="font-semibold text-zinc-900">Privacidade (LGPD)</h3>
+                    <p class="mt-1 text-sm text-zinc-500">Se o cliente pedir, apague o nome, o contato, o endereço, as placas, as anotações e as fotos dele. Os atendimentos continuam nos números, sem identificação.</p>
+                    @error('customer')<p class="field-error">{{ $message }}</p>@enderror
+                    <form method="POST" action="{{ route('admin.customers.destroy', $customer) }}" class="mt-4"
+                          data-confirm="Apagar os dados de {{ $customer->name }}?"
+                          data-confirm-text="Não dá para desfazer. Nome, telefone, e-mail, endereço, placas, anotações e fotos dos atendimentos serão apagados."
+                          data-confirm-ok="Apagar dados">
+                        @csrf @method('DELETE')
+                        <button class="btn-ghost w-full text-rose-600 ring-rose-200 hover:bg-rose-50"><x-icone name="trash" class="size-4"/> Apagar dados do cliente</button>
+                    </form>
+                </section>
+            @endif
         </aside>
 
         <section class="card self-start">
