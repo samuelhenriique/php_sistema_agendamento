@@ -103,6 +103,13 @@ return [
     ],
 
     'capacity' => (int) env('BUSINESS_CAPACITY', 1),
+
+    // Feriados municipais (mês-dia => nome), fechados automaticamente como os nacionais.
+    // Criciúma (SC): aniversário da cidade e Santa Bárbara, padroeira dos mineiros.
+    'local_holidays' => [
+        '01-06' => 'Aniversário de Criciúma',
+        '12-04' => 'Dia de Santa Bárbara',
+    ],
     'slot_interval' => 30,
     'min_notice' => 60,
     'max_days_ahead' => 45,

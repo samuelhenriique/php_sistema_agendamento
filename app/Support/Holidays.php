@@ -4,7 +4,7 @@ namespace App\Support;
 
 use Illuminate\Support\Carbon;
 
-/** Feriados nacionais do Brasil (fixos e móveis). */
+/** Feriados nacionais do Brasil (fixos e móveis) e os municipais da cidade (config business.local_holidays). */
 class Holidays
 {
     /** @return array<string, string> "Y-m-d" => nome */
@@ -25,9 +25,26 @@ class Holidays
             "$year-12-25" => 'Natal',
         ];
 
+        foreach (self::local() as $monthDay => $name) {
+            $days["$year-$monthDay"] ??= $name;
+        }
+
         ksort($days);
 
         return $days;
+    }
+
+    /** @return array<string, string> "m-d" => nome */
+    public static function local(): array
+    {
+        return collect((array) config('business.local_holidays', []))
+            ->filter(fn ($name, $md) => is_string($name) && preg_match('/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', (string) $md))
+            ->all();
+    }
+
+    public static function isLocal(Carbon $date): bool
+    {
+        return array_key_exists($date->format('m-d'), self::local());
     }
 
     /** Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher), sem depender da extensão calendar. */

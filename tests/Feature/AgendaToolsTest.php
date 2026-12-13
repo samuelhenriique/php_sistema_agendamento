@@ -58,6 +58,21 @@ class AgendaToolsTest extends TestCase
         $this->assertSame('2026-04-05', Holidays::easter(2026)->toDateString());
     }
 
+    public function test_criciuma_municipal_holidays_close_the_schedule(): void
+    {
+        $h = Holidays::forYear(2027);
+        $this->assertSame('Aniversário de Criciúma', $h['2027-01-06']);
+        $this->assertSame('Dia de Santa Bárbara', $h['2027-12-04']);
+        $this->assertTrue(Holidays::isLocal(Carbon::parse('2027-12-04')));
+        $this->assertFalse(Holidays::isLocal(Carbon::parse('2027-12-25')));
+
+        // Sexta, 04/12/2026: dia útil que vira fechado pelo feriado municipal.
+        $this->assertSame('Feriado: Dia de Santa Bárbara', app(\App\Services\Availability::class)->closedReason(Carbon::parse('2026-12-04')));
+
+        $this->actingAs(\App\Models\User::factory()->create())->get(route('admin.blocks.index'))
+            ->assertOk()->assertSee('Aniversário de Criciúma')->assertSee('Municipal');
+    }
+
     public function test_holiday_is_closed_unless_released(): void
     {
         // 25/12/2026 é sexta (dia que normalmente abre).

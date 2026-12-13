@@ -1,6 +1,6 @@
 <x-layouts.admin title="Bloqueios da agenda">
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div class="space-y-6">
+    <div class="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div class="min-w-0 space-y-4 sm:space-y-6">
             {{-- Próximos bloqueios --}}
             <section class="card overflow-hidden">
                 <div class="border-b border-zinc-100 px-5 py-4">
@@ -56,20 +56,21 @@
             {{-- Feriados --}}
             <section class="card overflow-hidden">
                 <div class="border-b border-zinc-100 px-5 py-4">
-                    <h2 class="font-display font-semibold text-zinc-900">Feriados nacionais</h2>
-                    <p class="text-xs text-zinc-500">Ficam fechados automaticamente. Libere os dias em que quiser trabalhar.</p>
+                    <h2 class="font-display font-semibold text-zinc-900">Feriados</h2>
+                    <p class="text-xs text-zinc-500">Nacionais e municipais de Criciúma ficam fechados automaticamente. Libere os dias em que quiser trabalhar.</p>
                 </div>
                 <ul class="divide-y divide-zinc-100">
                     @foreach ($holidays as $h)
-                        <li @class(['flex items-center gap-4 px-5 py-3', 'opacity-50' => ! $h['workday']])>
-                            <span class="w-20 shrink-0 text-sm font-medium text-zinc-900">{{ $h['date']->format('d/m/Y') }}</span>
+                        <li @class(['flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5', 'opacity-50' => ! $h['workday']])>
+                            <span @class(['grid size-11 shrink-0 place-items-center rounded-xl text-center leading-none', 'bg-emerald-50 text-emerald-700' => $h['opened'], 'bg-zinc-100 text-zinc-600' => ! $h['opened']])>
+                                <span><span class="block text-base font-semibold">{{ $h['date']->format('d') }}</span><span class="text-[10px] uppercase">{{ $h['date']->translatedFormat('M') }}</span></span>
+                            </span>
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-sm text-zinc-800">{{ $h['name'] }}</p>
-                                <p class="text-xs text-zinc-500 first-letter:uppercase">{{ $h['date']->translatedFormat('l') }}{{ $h['workday'] ? '' : ' · já é dia fechado' }}</p>
+                                <p class="flex items-center gap-2 text-sm font-medium text-zinc-900"><span class="truncate">{{ $h['name'] }}</span>@if ($h['local'])<span class="shrink-0 rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 uppercase ring-1 ring-brand-600/20">Municipal</span>@endif</p>
+                                <p class="text-xs text-zinc-500"><span class="first-letter:uppercase inline-block">{{ $h['date']->translatedFormat('l') }}</span>{{ $h['date']->year !== today()->year ? ' de '.$h['date']->year : '' }} · @if (! $h['workday'])já é dia fechado @elseif ($h['opened'])<span class="font-medium text-emerald-700">aberto</span>@else fechado @endif</p>
                             </div>
                             @if ($h['workday'])
-                                <span @class(['badge', 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' => $h['opened'], 'bg-zinc-100 text-zinc-600 ring-zinc-500/20' => ! $h['opened']])>{{ $h['opened'] ? 'Aberto' : 'Fechado' }}</span>
-                                <form method="POST" action="{{ route('admin.blocks.holiday') }}">
+                                <form method="POST" action="{{ route('admin.blocks.holiday') }}" class="shrink-0">
                                     @csrf
                                     <input type="hidden" name="date" value="{{ $h['date']->toDateString() }}">
                                     <button class="btn-ghost btn-sm whitespace-nowrap">{{ $h['opened'] ? 'Fechar' : 'Vou trabalhar' }}</button>
@@ -82,14 +83,23 @@
         </div>
 
         {{-- Novo bloqueio --}}
-        <form method="POST" action="{{ route('admin.blocks.store') }}" class="card space-y-5 self-start p-6 lg:sticky lg:top-6"
-              x-data="{ recurring: {{ old('recurring') ? 'true' : 'false' }}, fullDay: {{ old('full_day', '1') && ! old('recurring') ? 'true' : 'false' }} }">
+        {{-- No celular fica no topo, recolhido: um toque abre o formulário. --}}
+        <form method="POST" action="{{ route('admin.blocks.store') }}" class="card self-start p-5 max-lg:order-first sm:p-6 lg:sticky lg:top-6"
+              x-data="{ open: @js($errors->any()) || window.matchMedia('(min-width: 1024px)').matches, recurring: {{ old('recurring') ? 'true' : 'false' }}, fullDay: {{ old('full_day', '1') && ! old('recurring') ? 'true' : 'false' }} }">
             @csrf
-            <h2 class="font-display font-semibold text-zinc-900">Novo bloqueio</h2>
+            <button type="button" @click="open = !open" class="flex w-full items-center justify-between gap-3 text-left lg:pointer-events-none" :aria-expanded="open">
+                <span class="flex items-center gap-3">
+                    <span class="grid size-9 place-items-center rounded-xl bg-ink-950 text-white lg:hidden"><x-icon name="plus" class="size-4"/></span>
+                    <span class="font-display font-semibold text-zinc-900">Novo bloqueio <span class="block text-xs font-normal text-zinc-500 lg:hidden">Folga, pausa ou horário fechado</span></span>
+                </span>
+                <span class="text-zinc-400 transition lg:hidden" :class="open && 'rotate-180'"><x-icon name="chevron-down" class="size-5"/></span>
+            </button>
 
+            <div x-show="open" x-collapse class="lg:!block lg:!h-auto">
+            <div class="space-y-5 pt-5">
             <div class="grid grid-cols-2 gap-2 rounded-xl bg-zinc-100 p-1 text-sm font-medium">
-                <button type="button" @click="recurring = false" class="rounded-lg py-2 transition" :class="!recurring ? 'bg-white shadow-sm text-zinc-900' : 'text-zinc-500'">Um dia</button>
-                <button type="button" @click="recurring = true; fullDay = false" class="rounded-lg py-2 transition" :class="recurring ? 'bg-white shadow-sm text-zinc-900' : 'text-zinc-500'">Toda semana</button>
+                <button type="button" @click="recurring = false" class="rounded-lg py-2.5 transition sm:py-2" :class="!recurring ? 'bg-white shadow-sm text-zinc-900' : 'text-zinc-500'">Um dia</button>
+                <button type="button" @click="recurring = true; fullDay = false" class="rounded-lg py-2.5 transition sm:py-2" :class="recurring ? 'bg-white shadow-sm text-zinc-900' : 'text-zinc-500'">Toda semana</button>
             </div>
             <input type="hidden" name="recurring" :value="recurring ? 1 : 0">
 
@@ -137,6 +147,8 @@
 
             <button class="btn-dark w-full"><x-icon name="plus" class="size-4"/> Salvar bloqueio</button>
             <p class="text-xs text-zinc-500">Agendamentos já marcados no período não são cancelados: você recebe um aviso para remarcar.</p>
+            </div>
+            </div>
         </form>
     </div>
 </x-layouts.admin>

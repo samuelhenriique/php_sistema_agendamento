@@ -18,12 +18,13 @@ class ScheduleBlockController extends Controller
         $blocks = ScheduleBlock::query()->where('kind', 'block')->get();
         $opened = ScheduleBlock::query()->where('kind', 'open')->pluck('date')->map->toDateString()->all();
 
-        // Feriados nacionais dos próximos 12 meses.
+        // Feriados nacionais e municipais dos próximos 12 meses.
         $holidays = collect(Holidays::forYear(today()->year) + Holidays::forYear(today()->year + 1))
             ->filter(fn ($name, $date) => $date >= today()->toDateString() && $date <= today()->addYear()->toDateString())
             ->map(fn ($name, $date) => [
                 'date' => Carbon::parse($date),
                 'name' => $name,
+                'local' => Holidays::isLocal(Carbon::parse($date)),
                 'opened' => in_array($date, $opened, true),
                 'workday' => (bool) (config('business.hours')[Carbon::parse($date)->dayOfWeek] ?? null),
             ]);
