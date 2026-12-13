@@ -22,7 +22,7 @@ class ServicoRequest extends FormRequest
 
         if ($sized) {
             // Campo em branco = "a definir" (sob consulta naquele porte).
-            $sizePrices = collect(array_keys(config('negocio.vehicle_sizes')))
+            $sizePrices = collect(array_keys(\App\Models\Servico::carSizes()))
                 ->mapWithKeys(fn (string $size) => [
                     $size => $this->filled("prices.$size") ? Dinheiro::toCents($this->input("prices.$size")) : null,
                 ])

@@ -52,6 +52,26 @@ class Servico extends Model
         $query->orderBy('sort_order')->orderBy('name');
     }
 
+    /** Porte que representa moto (config negocio.vehicle_sizes). */
+    public const MOTO = 'moto';
+
+    /** Portes de carro (sem a moto): os que têm preço por porte. */
+    public static function carSizes(): array
+    {
+        return array_diff_key(config('negocio.vehicle_sizes'), [self::MOTO => true]);
+    }
+
+    public function isMoto(): bool
+    {
+        return $this->category === 'motos';
+    }
+
+    /** Serviço de moto só para moto; os de carro só para carro. */
+    public function fitsVehicle(?string $size): bool
+    {
+        return $this->isMoto() === ($size === self::MOTO);
+    }
+
     public function hasSizePricing(): bool
     {
         return is_array($this->size_prices) && $this->size_prices !== [];
@@ -72,7 +92,7 @@ class Servico extends Model
     /** @return array<string, ?int> porte => preço (null = a definir) */
     public function priceTable(): array
     {
-        return collect(array_keys(config('negocio.vehicle_sizes')))
+        return collect(array_keys(self::carSizes()))
             ->mapWithKeys(fn (string $size) => [$size => $this->priceFor($size)])
             ->all();
     }

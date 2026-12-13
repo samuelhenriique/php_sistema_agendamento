@@ -58,7 +58,7 @@
                         <input id="plate" name="plate" x-model="plate" @input="plate = plate.toUpperCase()" maxlength="8" class="field">
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     @foreach (config('negocio.vehicle_sizes') as $value => $s)
                         <button type="button" @click="size = '{{ $value }}'" class="rounded-xl px-2 py-3 text-sm font-semibold ring-1 transition"
                                 :class="size === '{{ $value }}' ? 'bg-brand-50 ring-2 ring-brand-600 text-zinc-900' : 'ring-zinc-200 text-zinc-700 hover:ring-zinc-300'">{{ $s['label'] }}</button>
@@ -70,7 +70,7 @@
             <section class="card p-5 sm:p-6">
                 <h2 class="font-display font-semibold text-zinc-900">Serviços</h2>
                 <div class="mt-4 grid gap-2 sm:grid-cols-2">
-                    <template x-for="s in services" :key="s.id">
+                    <template x-for="s in visibleServices" :key="s.id">
                         <button type="button" @click="toggle(s.id)" class="flex items-center gap-3 rounded-xl p-3 text-left ring-1 transition"
                                 :class="selected.includes(s.id) ? 'bg-brand-50/60 ring-2 ring-brand-500' : 'ring-zinc-200 hover:ring-zinc-300'">
                             <span class="grid size-5 shrink-0 place-items-center rounded-md ring-1" :class="selected.includes(s.id) ? 'bg-brand-500 text-white ring-brand-500' : 'ring-zinc-300'">
