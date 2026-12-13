@@ -37,6 +37,15 @@
         </div>
     </div>
 
+    {{-- Lucro do mês --}}
+    @php $profit = $r['month_done'] - $monthExpenses; @endphp
+    <a href="{{ route('admin.expenses.index') }}" class="card mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 p-4 transition hover:ring-zinc-300 sm:px-5">
+        <span class="flex items-center gap-2 text-sm font-semibold text-zinc-900"><x-icon name="wallet" class="size-5 text-brand-600"/> Lucro do mês</span>
+        <span class="text-sm text-zinc-500">{{ \App\Support\Money::format($r['month_done']) }} feito − {{ \App\Support\Money::format($monthExpenses) }} de despesas =</span>
+        <span @class(['font-display text-lg font-semibold', 'text-emerald-600' => $profit >= 0, 'text-rose-600' => $profit < 0])>{{ \App\Support\Money::format($profit) }}</span>
+        <span class="ml-auto flex items-center gap-1 text-sm font-medium text-brand-700">{{ $monthExpenses ? 'Ver despesas' : 'Lançar despesas' }} <x-icon name="arrow-right" class="size-4"/></span>
+    </a>
+
     <div class="mt-6 grid gap-6 xl:grid-cols-[1fr_400px]">
         {{-- Faturamento por semana --}}
         <section class="card min-w-0 p-5 sm:p-6">
@@ -72,7 +81,7 @@
                 <h2 class="font-semibold text-zinc-900">Mais vendidos</h2>
                 <div class="flex rounded-lg bg-zinc-100 p-0.5 text-xs font-medium">
                     @foreach ($periods as $days => $label)
-                        <a href="{{ route('admin.insights', ['periodo' => $days]) }}" @class(['rounded-md px-2.5 py-1 transition', 'bg-white text-zinc-900 shadow-xs' => $period === $days, 'text-zinc-500 hover:text-zinc-800' => $period !== $days])>{{ $label }}</a>
+                        <a href="{{ route('admin.insights', ['periodo' => $days]) }}" @class(['rounded-md px-3 py-2 transition sm:px-2.5 sm:py-1', 'bg-white text-zinc-900 shadow-xs' => $period === $days, 'text-zinc-500 hover:text-zinc-800' => $period !== $days])>{{ $label }}</a>
                     @endforeach
                 </div>
             </div>

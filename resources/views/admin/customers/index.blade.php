@@ -1,13 +1,37 @@
 <x-layouts.admin title="Clientes">
-    <form method="GET" class="card flex gap-3 p-4">
+    @if (auth()->user()->isOwner())
+        <x-slot:actions><x-admin.export-menu type="customers"/></x-slot:actions>
+    @endif
+    <form method="GET" class="card flex gap-2 p-3 sm:gap-3 sm:p-4">
         <div class="relative flex-1">
             <x-icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-zinc-400"/>
-            <input name="q" value="{{ $term }}" class="field py-2.5 pl-10" placeholder="Buscar por nome ou telefone">
+            <input type="search" name="q" value="{{ $term }}" class="field py-2.5 pl-10" placeholder="Nome ou telefone" enterkeyhint="search">
         </div>
-        <button class="btn-dark py-2.5">Buscar</button>
+        <button class="btn-dark px-4 py-2.5" aria-label="Buscar"><x-icon name="search" class="size-4 sm:hidden"/><span class="max-sm:hidden">Buscar</span></button>
     </form>
 
-    <div class="card mt-6 overflow-hidden">
+    {{-- Celular: lista em cartões --}}
+    <ul class="card mt-4 divide-y divide-zinc-100 overflow-hidden md:hidden">
+        @forelse ($customers as $c)
+            <li>
+                <a href="{{ route('admin.customers.show', $c) }}" class="flex items-center gap-3 px-4 py-3.5 active:bg-zinc-50">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-ink-950 text-sm font-semibold text-brand-400">{{ mb_strtoupper(mb_substr($c->name, 0, 1)) }}</span>
+                    <span class="min-w-0 flex-1">
+                        <span class="flex items-center gap-1.5"><span class="truncate font-medium text-zinc-900">{{ $c->name }}</span>@if ($c->notes)<x-icon name="note" class="size-3.5 shrink-0 text-amber-500"/>@endif</span>
+                        <span class="block truncate text-xs text-zinc-500">{{ $c->formattedPhone() }} · {{ $c->appointments_count }} {{ $c->appointments_count == 1 ? 'visita' : 'visitas' }}@if ($c->last_visit) · última {{ \Illuminate\Support\Carbon::parse($c->last_visit)->format('d/m/y') }}@endif</span>
+                    </span>
+                    @if (auth()->user()->isOwner() && $c->spent_cents > 0)
+                        <span class="shrink-0 text-sm font-semibold text-zinc-900">{{ \App\Support\Money::format((int) $c->spent_cents) }}</span>
+                    @endif
+                    <x-icon name="chevron-right" class="size-4 shrink-0 text-zinc-300"/>
+                </a>
+            </li>
+        @empty
+            <li class="px-5 py-14 text-center text-sm text-zinc-500">Nenhum cliente encontrado.</li>
+        @endforelse
+    </ul>
+
+    <div class="card mt-6 hidden overflow-hidden md:block">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="border-b border-zinc-200 bg-zinc-50 text-xs font-medium text-zinc-500 uppercase">

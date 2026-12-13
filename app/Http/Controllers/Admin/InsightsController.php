@@ -19,6 +19,7 @@ class InsightsController extends Controller
 
         return view('admin.insights', [
             'revenue' => $insights->revenue(),
+            'monthExpenses' => (int) \App\Models\Expense::inMonth(now())->sum('amount_cents'),
             'weekly' => $insights->weekly(),
             'topServices' => $insights->topServices($period),
             'period' => $period,
