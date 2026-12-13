@@ -63,6 +63,7 @@ class HorarioEMotosTest extends TestCase
 
         $this->assertSame(['Lavação de moto', 'Lavação detalhada de moto', 'Polimento de moto'], $motos->pluck('name')->all());
         $this->assertSame([4000, 13000, 15000], $motos->map(fn (Servico $s) => $s->priceFor('large'))->all());
+        $this->assertSame([60, 100, 150], $motos->pluck("duration_minutes")->all(), "lavação 1h, detalhada 1h40, polimento com lavação 2h30");
 
         $this->get('/')->assertOk()->assertSeeText('Motos')->assertSeeText('Polimento de moto')->assertSeeText('R$ 150');
     }

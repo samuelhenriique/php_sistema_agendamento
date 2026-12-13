@@ -6,15 +6,15 @@
         $googleUrl = $google['url'] ?? config('negocio.google_url');
     @endphp
 
-    {{-- Hero --}}
-    <section class="relative isolate overflow-hidden bg-ink-950 text-white">
+    {{-- Hero: no celular ocupa a tela toda (sem faixa clara aparecendo embaixo) --}}
+    <section class="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink-950 text-white lg:block lg:min-h-0">
         <div class="pointer-events-none absolute inset-0 -z-10">
             <div class="absolute -top-32 -right-32 size-[36rem] rounded-full bg-brand-600/25 blur-3xl lg:right-0 lg:size-[48rem]"></div>
             <div class="absolute -bottom-40 -left-40 size-[28rem] rounded-full bg-brand-800/30 blur-3xl"></div>
             <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-500/40 to-transparent"></div>
         </div>
 
-        <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-20 pb-8 sm:pt-28 sm:pb-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:pt-36 lg:pb-24">
+        <div class="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-5 pt-20 pb-8 sm:pt-28 sm:pb-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:pt-36 lg:pb-24">
             <div class="min-w-0">
                 @if ($myAppointment)
                     {{-- Quem já agendou por este aparelho vê o próximo horário logo de cara --}}
