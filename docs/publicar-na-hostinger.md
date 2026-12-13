@@ -8,72 +8,91 @@ Guia para colocar o site no ar na hospedagem compartilhada da Hostinger (plano *
 você faz push na main
    → GitHub Actions: roda os testes, compila CSS/JS e instala as dependências
    → publica tudo pronto no branch "hostinger"
-   → a Hostinger puxa esse branch para a pasta public_html (implantação automática)
-   → em até 1 minuto, o agendador do site conclui sozinho: banco, migrations, senha do admin e caches
+   → o cron da Hostinger, a cada minuto, puxa esse branch para a pasta do site
+   → e conclui sozinho: banco, migrations, senha do admin e caches
 ```
 
-A Hostinger não roda `npm` nem precisa rodar `composer`: o branch `hostinger` já chega com tudo compilado.
+A Hostinger não roda `npm` nem `composer`: o branch `hostinger` já chega com tudo compilado. O repositório é público, então o servidor baixa direto do GitHub, sem chave nem app conectado.
 
 ## Antes de começar
 
-- O cliente contrata o plano e o domínio na conta dele e libera o seu acesso (veja o guia de gerenciamento de clientes).
-- O primeiro push na `main` precisa ter terminado no GitHub (aba **Actions**, "Publicar na Hostinger" com ✓), para o branch `hostinger` existir.
+- O cliente contrata o plano (**Premium** ou superior) e o domínio na conta dele e te convida em **Perfil → Compartilhamento de conta** como **Colaborador**. Você faz o resto pela sua conta.
+- Ao criar o site, escolha **"Faça upload do seu PHP ou HTML"** → **"Começar do zero"** → servidor no **Brasil**.
+- O branch `hostinger` precisa existir: no GitHub, aba **Actions**, "Publicar na Hostinger" com ✓.
+
+> O **GIT** do hPanel não serve aqui: ele fica bloqueado para colaboradores e só conecta pelo app do GitHub. Por isso a instalação é pelo SSH.
 
 ## 1. PHP
 
-hPanel → **Sites** → Gerenciar → **Avançado → Configuração do PHP**:
+hPanel → site → **Avançado → Configuração do PHP**:
 
 - Versão: **8.3** (ou mais nova).
-- Extensões ligadas: `gd`, `gmp`, `intl`, `fileinfo`, `mbstring`, `openssl`, `curl`, `pdo_sqlite`, `sqlite3`. A maioria já vem ligada.
+- Extensões ligadas: `gd`, `gmp`, `intl`, `fileinfo`, `mbstring`, `pdo_sqlite`. As outras que o site usa já vêm ligadas.
 
-## 2. HTTPS
+## 2. SSH
 
-hPanel → **Segurança → SSL** → instale o certificado gratuito do domínio. As notificações no celular só funcionam com HTTPS.
+hPanel → **Avançado → Acesso SSH**: ative, clique em **Alterar** na senha e anote o comando de login (`ssh -p PORTA USUARIO@IP`). No PowerShell do seu computador, rode esse comando e digite a senha (ela não aparece na tela).
 
-## 3. Esvaziar a pasta do site
+Antes de baixar o site, apague o `default.php` de `public_html` (Gerenciador de Arquivos): a pasta precisa estar vazia.
 
-hPanel → **Arquivos → Gerenciador de Arquivos** → `public_html` → apague o que houver lá (normalmente um `default.php`). A implantação pelo Git exige a pasta vazia.
+## 3. Baixar o site
 
-## 4. Ligar o Git
+No terminal, já conectado (troque `SEU_DOMINIO`):
 
-hPanel → **Avançado → Git**:
+```
+cd ~/domains/SEU_DOMINIO/public_html && git clone -b hostinger --single-branch https://github.com/samuelhenriique/php_sistema_agendamento.git . && ls
+```
 
-| Campo | Valor |
-|---|---|
-| Repositório | `https://github.com/samuelhenriique/php_sistema_agendamento.git` |
-| Branch | `hostinger` |
-| Diretório | deixe vazio (usa `public_html`) |
+O ponto no fim do `git clone` baixa direto na pasta, sem criar subpasta.
 
-Clique em **Criar** e depois em **Implantar**.
+## 4. Criar o `.env`
 
-Para atualizar sozinho a cada push: na mesma tela, em **Implantação automática**, copie a URL do webhook. No GitHub, abra o repositório → **Settings → Webhooks → Add webhook**, cole a URL em *Payload URL* e salve (evento: *Just the push event*).
+```
+cp .env.hostinger.example .env && chmod 600 .env && sed -i 's|^APP_URL=.*|APP_URL=https://SEU_DOMINIO|; s|^MAIL_MAILER=smtp|MAIL_MAILER=log|' .env
+```
 
-## 5. Criar o `.env`
+Login do painel (troque o e-mail; a senha é pedida sem aparecer na tela, digite e só depois aperte Enter):
 
-No Gerenciador de Arquivos, dentro de `public_html`, crie um arquivo chamado `.env` e cole o conteúdo de [`.env.hostinger.example`](../.env.hostinger.example), trocando:
+```
+sed -i 's|^ADMIN_EMAIL=.*|ADMIN_EMAIL=EMAIL_DO_DONO|' .env && read -s -p "Senha do painel: " S && echo && export S && php -r '$t=file_get_contents(".env"); $v="\"".addcslashes(getenv("S"),"\\\"\$")."\""; $t=preg_replace_callback("/^ADMIN_PASSWORD=.*$/m", fn()=>"ADMIN_PASSWORD=".$v, $t); file_put_contents(".env",$t); echo "Senha gravada\n";'; unset S; grep -c '^ADMIN_PASSWORD=""' .env
+```
 
-- `APP_URL`: o endereço do site, com `https://`.
-- `ADMIN_EMAIL` e `ADMIN_PASSWORD`: o login do dono no painel.
-- `MAIL_*`: uma caixa de e-mail criada em hPanel → **E-mails** (para os avisos e lembretes).
+Tem que aparecer `0` no fim (`1` = senha vazia, rode de novo). `APP_KEY` fica vazio: é criada sozinha. Para o e-mail, veja o passo 7.
 
-Deixe `APP_KEY` vazio: ela é criada sozinha.
+## 5. Primeira instalação
+
+```
+ln -s ../storage/app/public public/storage
+php artisan sistema:atualizar --forcar
+history -c
+```
+
+- O `ln -s` cria o atalho das fotos da galeria: a Hostinger não deixa o PHP criá-lo sozinho.
+- O `sistema:atualizar` cria a chave e o banco, roda as migrations, cria o admin e monta os caches. Tem que terminar com **"Pronto."**.
+- O `history -c` apaga do histórico os comandos digitados.
 
 ## 6. Agendador (cron)
 
-hPanel → **Avançado → Cron Jobs** → **Personalizado**, a cada minuto (`* * * * *`):
+hPanel → **Avançado → Cron Jobs** → **Personalizado**, com os 5 campos em **(\*)** (a lista mostra `* * * * *`). Troque `SEU_USUARIO` e `SEU_DOMINIO`:
 
 ```
-/usr/bin/php /home/SEU_USUARIO/domains/SEU_DOMINIO/public_html/artisan schedule:run
+cd /home/SEU_USUARIO/domains/SEU_DOMINIO/public_html && /usr/bin/git fetch -q origin hostinger && /usr/bin/git reset -q --hard FETCH_HEAD; /usr/bin/php /home/SEU_USUARIO/domains/SEU_DOMINIO/public_html/artisan schedule:run
 ```
 
-O caminho certo aparece no topo do Gerenciador de Arquivos. O agendador:
+A cada minuto ele:
 
-- conclui cada publicação (`sistema:atualizar`): cria a chave e o banco na primeira vez, roda as migrations, aplica a senha do admin e refaz os caches;
-- envia os lembretes do dia anterior (10h) e o resumo da agenda (19h).
+- puxa a versão nova do branch `hostinger` (o `.env`, o banco, os backups e as fotos ficam fora do Git e não são tocados);
+- conclui a publicação (`sistema:atualizar`) quando a versão ou o `.env` mudam;
+- faz o backup das 03:00 e envia os lembretes do dia anterior (10h) e o resumo da agenda (19h).
 
-## 7. Conferir
+## 7. HTTPS e e-mail
 
-Espere 1 ou 2 minutos e abra o site. O painel fica em `/admin`, com o e-mail e a senha do `.env`.
+- **SSL:** quando o domínio terminar de registrar (algumas horas), hPanel → **Segurança → SSL** → instale o certificado gratuito. Sem HTTPS o login do painel não funciona (o cookie de login é só HTTPS) e os avisos no celular não ligam.
+- **E-mail:** crie uma caixa em hPanel → **E-mails** (ex.: `contato@SEU_DOMINIO`) e, no `.env`, volte `MAIL_MAILER=smtp` e preencha `MAIL_USERNAME`, `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS`. O cron aplica a mudança no minuto seguinte.
+
+## 8. Conferir
+
+Abra o site. O painel fica em `/admin`, com o e-mail e a senha do `.env`.
 
 Depois, no painel:
 
@@ -83,9 +102,9 @@ Depois, no painel:
 
 ## Atualizações
 
-Basta fazer push na `main`. Em cerca de 3 minutos o GitHub publica o branch `hostinger`, a Hostinger puxa, e em até 1 minuto o agendador conclui.
+Basta fazer push na `main`. Em cerca de 3 minutos o GitHub publica o branch `hostinger`, e no minuto seguinte o cron puxa e conclui.
 
-Mudou o `.env`? O agendador percebe e refaz os caches no minuto seguinte.
+Mudou o `.env`? O cron percebe e refaz os caches no minuto seguinte.
 
 ## Backup
 
@@ -111,7 +130,7 @@ As fotos ficam em `public_html/storage/app/public`. A Hostinger também guarda b
 | Sintoma | O que fazer |
 |---|---|
 | Erro 500 logo depois de publicar | Espere 1 minuto (o agendador ainda não concluiu). Se continuar, veja `storage/logs/`. |
-| Nada muda depois do push | Veja se o GitHub Actions terminou com ✓ e se o webhook está cadastrado. No hPanel → Git, clique em **Implantar**. |
+| Nada muda depois do push | Veja se o GitHub Actions terminou com ✓ e, em hPanel → Cron Jobs → **Ver resultado**, se o cron mostra erro. |
 | Site sem estilo | Confira `APP_URL` no `.env` (com `https://`). |
-| Fotos da galeria não aparecem | Confira se existe `public_html/public/storage`. Se não existir, rode **Implantar** de novo ou peça ao suporte para habilitar links simbólicos. |
+| Fotos da galeria não aparecem | Confira se existe `public_html/public/storage`. Se não existir, rode pelo SSH: `ln -s ../storage/app/public public/storage`. |
 | Não chegam e-mails | Confira `MAIL_*` no `.env` e a caixa em hPanel → E-mails. |

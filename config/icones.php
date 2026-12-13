@@ -16,6 +16,7 @@ return [
         'seat' => 'Banco',
         'sparkles' => 'Brilho',
         'gem' => 'Diamante',
+        'moto' => 'Moto',
     ],
 
     'paths' => [
@@ -27,6 +28,7 @@ return [
         'seat' => '<path d="M7 18v-6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6"/><path d="M5 18h14v3H5z"/><path d="M8 10V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/>',
         'sparkles' => '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/>',
         'gem' => '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+        'moto' => '<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2.5l1 11"/><path d="M5.5 17 9 11h7.5"/><path d="M12 11 10 7H7"/>',
         'calendar' => '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
         'clock' => '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
         'check' => '<path d="M20 6 9 17l-5-5"/>',

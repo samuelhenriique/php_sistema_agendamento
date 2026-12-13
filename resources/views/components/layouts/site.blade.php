@@ -149,15 +149,22 @@
                             {{ $status['open'] ? 'Aberto' : 'Fechado' }}
                         </span>
                     </div>
+                    @php
+                        // 08:30 → 8h30, 17:00 → 17h
+                        $hora = fn (string $t) => preg_replace(['/^0/', '/:00$/', '/:/'], ['', 'h', 'h'], $t);
+                    @endphp
                     <ul class="mt-5 space-y-1 text-sm">
                         @foreach ([1 => 'Segunda a sexta', 6 => 'Sábado', 0 => 'Domingo'] as $day => $label)
                             @php $h = config('negocio.hours')[$day]; @endphp
                             <li @class(['flex justify-between gap-4 rounded-lg px-3 py-2', 'bg-white/5 text-white' => $day === $todayRow])>
                                 <span>{{ $label }}</span>
-                                <span @class(['tabular-nums', 'text-zinc-200' => $h, 'text-zinc-500' => ! $h])>{{ $h ? str_replace(':00', 'h', $h[0]).' – '.str_replace(':00', 'h', $h[1]) : 'Fechado' }}</span>
+                                <span @class(['tabular-nums', 'text-zinc-200' => $h, 'text-zinc-500' => ! $h])>{{ $h ? $hora($h[0]).' – '.$hora($h[1]) : 'Fechado' }}</span>
                             </li>
                         @endforeach
                     </ul>
+                    @if ($ultimo = config('negocio.last_start'))
+                        <p class="mt-3 px-3 text-xs text-zinc-400">Recebemos o carro até as {{ $hora($ultimo) }}.</p>
+                    @endif
                 </div>
 
                 {{-- Pagamento --}}

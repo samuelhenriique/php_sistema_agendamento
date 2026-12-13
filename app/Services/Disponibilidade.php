@@ -36,7 +36,14 @@ class Disponibilidade
         $step = config('negocio.slot_interval');
         $slots = [];
 
+        // Pelo site, o carro só é recebido até o último horário (o painel pode encaixar depois).
+        $lastStart = ! $admin && config('negocio.last_start') ? $date->copy()->setTimeFromTimeString(config('negocio.last_start')) : null;
+
         for ($start = $open->copy(); $start->copy()->addMinutes($duration)->lte($close); $start->addMinutes($step)) {
+            if ($lastStart && $start->gt($lastStart)) {
+                break;
+            }
+
             $end = $start->copy()->addMinutes($duration);
 
             $slots[] = [

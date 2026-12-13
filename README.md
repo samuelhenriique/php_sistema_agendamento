@@ -163,11 +163,11 @@ O site consulta o Google no máximo a cada 12 horas e mostra até 5 avaliações
 
 ## Publicação (Hostinger)
 
-O site roda na hospedagem compartilhada da Hostinger, sem terminal no servidor:
+O site roda na hospedagem compartilhada da Hostinger. O SSH só é usado na instalação; depois, tudo é automático:
 
 1. A cada push na `main`, o GitHub Actions (`.github/workflows/hostinger.yml`) roda os testes, compila o CSS/JS, instala as dependências de produção e publica tudo pronto no branch `hostinger`.
-2. A Hostinger puxa esse branch para `public_html` (hPanel → Git, com implantação automática). O `.htaccess` da raiz manda tudo para a pasta `public/`.
-3. O agendador do Laravel (cron a cada minuto) roda `sistema:atualizar`, que cria a chave e o banco SQLite na primeira vez, roda as migrations, aplica `ADMIN_EMAIL`/`ADMIN_PASSWORD` e refaz os caches.
+2. O cron da Hostinger, a cada minuto, puxa esse branch para `public_html` (`git fetch` + `git reset --hard FETCH_HEAD`). O `.htaccess` da raiz manda tudo para a pasta `public/`.
+3. Em seguida, o agendador do Laravel roda `sistema:atualizar`, que cria a chave e o banco SQLite na primeira vez, roda as migrations, aplica `ADMIN_EMAIL`/`ADMIN_PASSWORD` e refaz os caches.
 
 O passo a passo completo, com o `.env` de produção (`.env.hostinger.example`), está em [docs/publicar-na-hostinger.md](docs/publicar-na-hostinger.md).
 ## Testes

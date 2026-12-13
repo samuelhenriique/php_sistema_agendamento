@@ -84,8 +84,16 @@ class ConcluirPublicacao extends Command
 
             $this->call('admin:sincronizar');
 
+            // Fotos enviadas pelo painel: public/storage aponta para storage/app/public.
+            // Na Hostinger o PHP não pode criar atalhos (symlink e exec bloqueados): aí só avisa,
+            // e o atalho é criado uma vez pelo terminal (veja o guia). A publicação segue mesmo assim.
             if (! File::exists(public_path('storage'))) {
-                $this->call('storage:link');
+                try {
+                    $this->call('storage:link');
+                } catch (Throwable $e) {
+                    Log::warning('Não foi possível criar o atalho public/storage', ['error' => $e->getMessage()]);
+                    $this->warn('Atalho das fotos não criado. No terminal: ln -s ../storage/app/public public/storage');
+                }
             }
 
             if (app()->isProduction()) {

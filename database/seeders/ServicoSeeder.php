@@ -12,6 +12,13 @@ use Illuminate\Support\Str;
  */
 class ServicoSeeder extends Seeder
 {
+    /** Serviços de moto: preço único, qualquer porte. Também usados pela migration que os adiciona. */
+    public const MOTOS = [
+        ['Lavação de moto', 'motos', 'moto', 4000, 40, 'Lavação completa da moto, com espuma, jato de pressão e secagem.'],
+        ['Lavação detalhada de moto', 'motos', 'moto', 13000, 90, 'Limpeza minuciosa de motor, rodas, corrente e cantinhos, com acabamento nos plásticos.'],
+        ['Polimento de moto', 'motos', 'moto', 15000, 180, 'Polimento da pintura e das partes cromadas, devolvendo o brilho da moto.'],
+    ];
+
     public function run(): void
     {
         $services = [
@@ -23,6 +30,7 @@ class ServicoSeeder extends Seeder
             ['Higienização interna', 'higienizacao', 'seat', [36000, 37500, 39900], 180, 'Limpeza profunda de bancos, carpetes, teto, painel e portas.'],
             ['Lavação das rodas', 'adicionais', 'disc', 15000, 45, 'Limpeza detalhada das rodas, com remoção de graxa e brilho nos pneus.'],
             ['Lavação de motor', 'adicionais', 'engine', 15000, 40, 'Limpeza cuidadosa do motor, com proteção das partes elétricas.'],
+            ...self::MOTOS,
         ];
 
         foreach ($services as $i => [$name, $category, $icon, $price, $duration, $description]) {

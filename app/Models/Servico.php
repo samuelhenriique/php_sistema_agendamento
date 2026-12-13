@@ -24,6 +24,7 @@ class Servico extends Model
         'estetica' => 'Polimento e proteção',
         'higienizacao' => 'Higienização interna',
         'adicionais' => 'Serviços adicionais',
+        'motos' => 'Motos',
     ];
 
     protected function casts(): array

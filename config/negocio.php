@@ -87,6 +87,8 @@ return [
     | hours: horário de funcionamento por dia da semana (0 = domingo, 6 = sábado).
     | null significa fechado. Um serviço só pode começar se terminar até o
     | horário de fechamento.
+    | last_start: último horário em que o site aceita começar um serviço (o carro
+    | chega até essa hora). null = sem limite além do fechamento.
     |
     | capacity: quantos carros podem ser atendidos ao mesmo tempo.
     | slot_interval: de quantos em quantos minutos os horários são oferecidos.
@@ -98,13 +100,15 @@ return [
 
     'hours' => [
         0 => null,
-        1 => ['08:00', '18:00'],
-        2 => ['08:00', '18:00'],
-        3 => ['08:00', '18:00'],
-        4 => ['08:00', '18:00'],
-        5 => ['08:00', '18:00'],
-        6 => ['08:00', '16:00'],
+        1 => ['08:30', '17:00'],
+        2 => ['08:30', '17:00'],
+        3 => ['08:30', '17:00'],
+        4 => ['08:30', '17:00'],
+        5 => ['08:30', '17:00'],
+        6 => ['08:30', '17:00'],
     ],
+
+    'last_start' => '15:30',
 
     'capacity' => (int) env('BUSINESS_CAPACITY', 1),
 
