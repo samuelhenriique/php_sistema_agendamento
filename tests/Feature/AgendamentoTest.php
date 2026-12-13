@@ -128,6 +128,11 @@ class AgendamentoTest extends TestCase
         $this->assertSame(['cash', 'card'], Agendamento::orderBy('id')->pluck('payment_method')->all());
     }
 
+    public function test_forma_de_pagamento_nao_vem_marcada(): void
+    {
+        $this->get('/')->assertOk()->assertSee('\u0022payment_method\u0022:null', false);
+    }
+
     public function test_home_shows_logo_and_payment_methods(): void
     {
         $this->get('/')

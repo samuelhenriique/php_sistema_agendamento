@@ -464,7 +464,7 @@
                 'time' => old('time'),
                 'phone' => old('phone'),
                 'plate' => old('plate'),
-                'payment_method' => old('payment_method', 'pix'),
+                'payment_method' => old('payment_method'),
                 'pickup' => old('pickup'),
                 'delivery_zone_id' => old('delivery_zone_id'),
             ],
@@ -780,13 +780,13 @@
                                 @error('plate')<p class="field-error">{{ $message }}</p>@enderror
                             </div>
 
-                            <fieldset class="sm:col-span-2">
+                            <fieldset id="pagamento-escolha" class="sm:col-span-2">
                                 <legend class="field-label">Como prefere pagar? <span class="font-normal text-zinc-400">(na hora, na entrega)</span></legend>
                                 <div class="grid grid-cols-3 gap-2 sm:gap-3">
                                     @foreach (config('negocio.payment_methods') as $value => $method)
                                         <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl p-3 text-center ring-1 transition sm:flex-row sm:gap-3 sm:p-4 sm:text-left"
-                                               :class="paymentMethod === '{{ $value }}' ? 'bg-brand-50/60 ring-2 ring-brand-600' : 'ring-zinc-200 hover:ring-zinc-300'">
-                                            <input type="radio" name="payment_method" value="{{ $value }}" x-model="paymentMethod" class="sr-only">
+                                               :class="paymentMethod === '{{ $value }}' ? 'bg-brand-50/60 ring-2 ring-brand-600' : (paymentError ? 'ring-rose-300 hover:ring-rose-400' : 'ring-zinc-200 hover:ring-zinc-300')">
+                                            <input type="radio" name="payment_method" value="{{ $value }}" x-model="paymentMethod" @change="paymentError = false" class="sr-only">
                                             <x-logo-pagamento :method="$value" size="sm"/>
                                             <span class="min-w-0">
                                                 <span class="block font-semibold text-zinc-900">{{ $method['label'] }}</span>
@@ -795,7 +795,8 @@
                                         </label>
                                     @endforeach
                                 </div>
-                                @error('payment_method')<p class="field-error">{{ $message }}</p>@enderror
+                                @error('payment_method')<p class="field-error" x-show="!paymentMethod">{{ $message }}</p>@enderror
+                                <p class="field-error" x-show="paymentError && !paymentMethod" x-cloak>Escolha como prefere pagar.</p>
                             </fieldset>
 
                             {{-- Endereço: obrigatório só no leva e traz --}}
@@ -882,7 +883,7 @@
                                 <p class="flex items-center gap-2 text-zinc-300" x-show="duration"><x-icone name="clock" class="size-4 text-brand-400"/> <span x-text="minutes(duration) + (pickup ? ' reservados' : ' de serviço')"></span></p>
                                 <p class="flex items-center gap-2 text-zinc-300 first-letter:uppercase" x-show="date"><x-icone name="calendar" class="size-4 text-brand-400"/> <span><span x-text="dateLabel"></span><span x-show="time" x-text="' às ' + time"></span></span></p>
                             </div>
-                            <p class="mt-5 flex items-center gap-2 border-t border-white/10 pt-5 text-sm text-zinc-300" x-show="step === 3" x-cloak>
+                            <p class="mt-5 flex items-center gap-2 border-t border-white/10 pt-5 text-sm text-zinc-300" x-show="step === 3 && paymentMethod" x-cloak>
                                 <x-icone name="money" class="size-4 text-brand-400"/> <span x-text="paymentLabel + ', na hora'"></span>
                             </p>
                         </div>

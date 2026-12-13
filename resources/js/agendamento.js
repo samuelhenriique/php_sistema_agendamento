@@ -42,7 +42,8 @@ export default (config) => ({
     phone: config.old.phone ?? '',
     phoneTouched: false,
     plate: config.old.plate ?? '',
-    paymentMethod: config.old.payment_method ?? 'pix',
+    paymentMethod: config.old.payment_method ?? '', // o cliente escolhe; nada vem marcado
+    paymentError: false,
     paymentMethods: config.paymentMethods ?? {},
     zones: config.zones ?? [],
     pickupBuffer: config.pickupBuffer ?? 0,
@@ -490,6 +491,12 @@ export default (config) => ({
             event.preventDefault();
             this.phoneTouched = true;
             this.$nextTick(() => document.getElementById('phone')?.focus());
+            return;
+        }
+        if (!this.paymentMethod) {
+            event.preventDefault();
+            this.paymentError = true;
+            this.$nextTick(() => document.getElementById('pagamento-escolha')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
             return;
         }
         this.submitting = true;
