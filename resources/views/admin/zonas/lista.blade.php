@@ -22,7 +22,7 @@
                             </label>
                             <span class="text-xs text-zinc-400">· {{ $zone->appointments_count }} {{ $zone->appointments_count == 1 ? 'uso' : 'usos' }}</span>
                             <button form="zone-{{ $zone->id }}" class="btn-ghost btn-sm ml-auto"><x-icone name="check" class="size-4"/> Salvar</button>
-                            <form method="POST" action="{{ route('admin.zones.destroy', $zone) }}" x-data @submit="if (!confirm('Remover o bairro {{ e($zone->name) }}?')) $event.preventDefault()">
+                            <form method="POST" action="{{ route('admin.zones.destroy', $zone) }}" data-confirm="Remover o bairro {{ $zone->name }}?">
                                 @csrf @method('DELETE')
                                 <button class="icon-btn grid place-items-center rounded-lg p-2 text-zinc-400 hover:bg-rose-50 hover:text-rose-600" title="Remover" aria-label="Remover {{ $zone->name }}"><x-icone name="trash" class="size-4"/></button>
                             </form>

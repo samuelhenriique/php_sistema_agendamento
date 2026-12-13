@@ -17,7 +17,7 @@
                                 <p class="font-medium text-zinc-900 first-letter:uppercase">{{ $block->date->translatedFormat('l') }} · {{ $block->periodLabel() }}</p>
                                 <p class="truncate text-sm text-zinc-500">{{ $block->reason ?: 'Sem motivo informado' }}</p>
                             </div>
-                            <form method="POST" action="{{ route('admin.blocks.destroy', $block) }}" x-data @submit="if (!confirm('Remover este bloqueio e liberar os horários?')) $event.preventDefault()">
+                            <form method="POST" action="{{ route('admin.blocks.destroy', $block) }}" data-confirm="Remover este bloqueio e liberar os horários?">
                                 @csrf @method('DELETE')
                                 <button class="rounded-lg p-2 text-zinc-500 hover:bg-rose-50 hover:text-rose-600" title="Remover"><x-icone name="trash" class="size-4"/></button>
                             </form>
@@ -42,7 +42,7 @@
                                 <p class="font-medium text-zinc-900">{{ $block->periodLabel() }} <span class="font-normal text-zinc-500">· {{ $block->weekdaysLabel() }}</span></p>
                                 <p class="truncate text-sm text-zinc-500">{{ $block->reason ?: 'Pausa' }}</p>
                             </div>
-                            <form method="POST" action="{{ route('admin.blocks.destroy', $block) }}" x-data @submit="if (!confirm('Remover esta pausa fixa?')) $event.preventDefault()">
+                            <form method="POST" action="{{ route('admin.blocks.destroy', $block) }}" data-confirm="Remover esta pausa fixa?">
                                 @csrf @method('DELETE')
                                 <button class="rounded-lg p-2 text-zinc-500 hover:bg-rose-50 hover:text-rose-600" title="Remover"><x-icone name="trash" class="size-4"/></button>
                             </form>

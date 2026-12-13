@@ -180,7 +180,9 @@
 
             @if ($appointment->canBeCanceledByCustomer())
                 <form method="POST" action="{{ route('booking.cancel', $appointment) }}" class="mt-4 text-center"
-                      x-data @submit="if (!confirm('Cancelar este agendamento?')) $event.preventDefault()">
+                      data-confirm="Cancelar este agendamento?"
+                      data-confirm-text="O horário fica livre para outra pessoa. Se mudar de ideia, é só agendar de novo."
+                      data-confirm-ok="Sim, cancelar" data-confirm-cancel="Manter">
                     @csrf
                     <button class="text-sm font-medium text-rose-600 hover:text-rose-700">Cancelar agendamento</button>
                 </form>

@@ -39,7 +39,7 @@
                                 </label>
                             @endif
                             <form method="POST" action="{{ route('admin.appointments.photos.destroy', [$appointment, $photo]) }}" class="absolute top-1.5 right-1.5"
-                                  x-data @submit="if (!confirm('Apagar esta foto?')) $event.preventDefault()">
+                                  data-confirm="Apagar esta foto?">
                                 @csrf @method('DELETE')
                                 <button class="grid size-6 place-items-center rounded-full bg-white/90 text-zinc-600 shadow ring-1 ring-black/5 hover:text-rose-600" aria-label="Apagar foto"><x-icone name="x" class="size-3.5"/></button>
                             </form>

@@ -583,6 +583,7 @@ class ComposerStaticInit10d5ff45ce32d863d451a891ccc79cd2
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
         'App\\Http\\Controllers\\DisponibilidadeController' => __DIR__ . '/../..' . '/app/Http/Controllers/DisponibilidadeController.php',
         'App\\Http\\Controllers\\InicioController' => __DIR__ . '/../..' . '/app/Http/Controllers/InicioController.php',
+        'App\\Http\\Middleware\\CabecalhosSeguranca' => __DIR__ . '/../..' . '/app/Http/Middleware/CabecalhosSeguranca.php',
         'App\\Http\\Middleware\\SomenteDono' => __DIR__ . '/../..' . '/app/Http/Middleware/SomenteDono.php',
         'App\\Http\\Requests\\SalvarAgendamentoRequest' => __DIR__ . '/../..' . '/app/Http/Requests/SalvarAgendamentoRequest.php',
         'App\\Http\\Requests\\ServicoRequest' => __DIR__ . '/../..' . '/app/Http/Requests/ServicoRequest.php',

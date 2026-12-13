@@ -24,7 +24,7 @@
                         </div>
                         <div class="flex shrink-0 gap-1">
                             <a href="{{ route('admin.gallery.edit', $item) }}" class="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900" title="Editar"><x-icone name="pencil" class="size-4"/></a>
-                            <form method="POST" action="{{ route('admin.gallery.destroy', $item) }}" x-data @submit="if (!confirm('Remover esta foto?')) $event.preventDefault()">
+                            <form method="POST" action="{{ route('admin.gallery.destroy', $item) }}" data-confirm="Remover esta foto?">
                                 @csrf @method('DELETE')
                                 <button class="rounded-lg p-2 text-zinc-500 hover:bg-rose-50 hover:text-rose-600" title="Remover"><x-icone name="trash" class="size-4"/></button>
                             </form>

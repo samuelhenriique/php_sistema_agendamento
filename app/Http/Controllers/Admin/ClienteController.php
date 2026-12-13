@@ -63,6 +63,21 @@ class ClienteController extends Controller
         return back()->with('status', 'Anotações salvas.');
     }
 
+    /** Apaga os dados pessoais do cliente, quando ele pede (LGPD). Só o dono. */
+    public function destroy(Cliente $customer): RedirectResponse
+    {
+        if ($customer->isApagado()) {
+            return back()->with('status', 'Os dados deste cliente já foram apagados.');
+        }
+        if ($customer->temHorarioFuturo()) {
+            return back()->withErrors(['customer' => 'Este cliente tem horário marcado. Cancele ou conclua o agendamento antes de apagar os dados.']);
+        }
+
+        $customer->apagarDadosPessoais();
+
+        return redirect()->route('admin.customers.index')->with('status', 'Dados pessoais do cliente apagados. Os atendimentos continuam nos números, sem identificação.');
+    }
+
     public function winback(Cliente $customer): RedirectResponse
     {
         $customer->loadMissing('vehicles');

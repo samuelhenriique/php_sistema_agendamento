@@ -65,7 +65,7 @@
                         <p class="flex items-center gap-1.5 text-xs text-zinc-500"><span class="size-1.5 rounded-full {{ $categories[$e->category][1] ?? 'bg-zinc-400' }}"></span>{{ $e->categoryLabel() }}</p>
                     </div>
                     <p class="shrink-0 text-sm font-semibold text-zinc-900">{{ $e->amountLabel() }}</p>
-                    <form method="POST" action="{{ route('admin.expenses.destroy', $e) }}" x-data @submit="if (!confirm('Apagar esta despesa?')) $event.preventDefault()">
+                    <form method="POST" action="{{ route('admin.expenses.destroy', $e) }}" data-confirm="Apagar esta despesa?">
                         @csrf @method('DELETE')
                         <button class="grid size-8 place-items-center rounded-lg text-zinc-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Apagar"><x-icone name="trash" class="size-4"/></button>
                     </form>

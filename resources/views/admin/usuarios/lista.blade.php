@@ -37,7 +37,7 @@
                             @foreach ($bag->all() as $msg)<p class="field-error sm:col-span-3">{{ $msg }}</p>@endforeach
                         </form>
                         @unless ($u->is(auth()->user()))
-                            <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="mt-3" x-data @submit="if (!confirm('Remover o acesso de {{ $u->name }}?')) $event.preventDefault()">
+                            <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="mt-3" data-confirm="Remover o acesso de {{ $u->name }}?">
                                 @csrf @method('DELETE')
                                 <button class="text-sm font-medium text-rose-600 hover:text-rose-700">Remover acesso</button>
                             </form>

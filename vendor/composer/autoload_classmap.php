@@ -35,6 +35,7 @@ return array(
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',
     'App\\Http\\Controllers\\DisponibilidadeController' => $baseDir . '/app/Http/Controllers/DisponibilidadeController.php',
     'App\\Http\\Controllers\\InicioController' => $baseDir . '/app/Http/Controllers/InicioController.php',
+    'App\\Http\\Middleware\\CabecalhosSeguranca' => $baseDir . '/app/Http/Middleware/CabecalhosSeguranca.php',
     'App\\Http\\Middleware\\SomenteDono' => $baseDir . '/app/Http/Middleware/SomenteDono.php',
     'App\\Http\\Requests\\SalvarAgendamentoRequest' => $baseDir . '/app/Http/Requests/SalvarAgendamentoRequest.php',
     'App\\Http\\Requests\\ServicoRequest' => $baseDir . '/app/Http/Requests/ServicoRequest.php',

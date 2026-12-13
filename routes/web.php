@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 // Site público
 Route::get('/', InicioController::class)->name('home');
+Route::view('/privacidade', 'privacidade')->name('privacy');
 Route::get('/horarios', DisponibilidadeController::class)->middleware('throttle:60,1')->name('availability');
 Route::post('/agendar', [AgendarController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');
 Route::get('/agendamento/{appointment}', [AgendarController::class, 'show'])->middleware('throttle:60,1')->name('booking.show');
@@ -67,6 +68,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/despesas', [Admin\DespesaController::class, 'index'])->name('expenses.index');
         Route::post('/despesas', [Admin\DespesaController::class, 'store'])->name('expenses.store');
         Route::delete('/despesas/{expense}', [Admin\DespesaController::class, 'destroy'])->name('expenses.destroy');
+        Route::delete('/clientes/{customer}', [Admin\ClienteController::class, 'destroy'])->name('customers.destroy');
 
         // Planilhas (CSV para Excel / Google Planilhas)
         Route::get('/exportar/agendamentos', [Admin\ExportacaoController::class, 'appointments'])->name('export.appointments');

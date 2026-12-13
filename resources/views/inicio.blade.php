@@ -756,7 +756,7 @@
                         </div>
 
                         <h3 class="font-display text-lg font-semibold text-zinc-900">Seus dados</h3>
-                        <p class="mt-1 text-sm text-zinc-500">Usamos só para confirmar o agendamento.</p>
+                        <p class="mt-1 text-sm text-zinc-500">Usamos só para confirmar o agendamento. <a href="{{ route('privacy') }}" target="_blank" class="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-500">Ver política de privacidade</a></p>
                         <div class="mt-6 grid gap-5 sm:grid-cols-2">
                             <div class="sm:col-span-2">
                                 <label for="name" class="field-label">Nome completo</label>

@@ -57,7 +57,7 @@
                             <td class="px-5 py-3.5">
                                 <div class="flex justify-end gap-1">
                                     <a href="{{ route('admin.services.edit', $service) }}" class="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900" title="Editar"><x-icone name="pencil" class="size-4"/></a>
-                                    <form method="POST" action="{{ route('admin.services.destroy', $service) }}" x-data @submit="if (!confirm('Excluir o serviço {{ e($service->name) }}?')) $event.preventDefault()">
+                                    <form method="POST" action="{{ route('admin.services.destroy', $service) }}" data-confirm="Excluir o serviço {{ $service->name }}?">
                                         @csrf @method('DELETE')
                                         <button class="rounded-lg p-2 text-zinc-500 hover:bg-rose-50 hover:text-rose-600" title="Excluir"><x-icone name="trash" class="size-4"/></button>
                                     </form>
