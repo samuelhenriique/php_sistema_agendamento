@@ -41,6 +41,7 @@ class ConfiguracaoController extends Controller
             'hours.*.open' => ['nullable', 'boolean'],
             'hours.*.from' => ['nullable', 'date_format:H:i'],
             'hours.*.to' => ['nullable', 'date_format:H:i'],
+            'last_start' => ['nullable', 'date_format:H:i'],
             'capacity' => ['required', 'integer', 'min:1', 'max:20'],
             'slot_interval' => ['required', 'integer', 'in:15,20,30,45,60'],
             'min_notice' => ['required', 'integer', 'min:0', 'max:2880'],
@@ -48,7 +49,7 @@ class ConfiguracaoController extends Controller
             'cancel_notice' => ['required', 'integer', 'min:0', 'max:2880'],
         ], [], [
             'whatsapp' => 'WhatsApp', 'google_url' => 'link do Google', 'notify_email' => 'e-mail de avisos',
-            'pix_key' => 'chave Pix', 'pix_name' => 'nome no Pix', 'pix_city' => 'cidade no Pix',
+            'pix_key' => 'chave Pix', 'pix_name' => 'nome no Pix', 'pix_city' => 'cidade no Pix', 'last_start' => 'último horário para receber carro',
             'capacity' => 'carros ao mesmo tempo', 'slot_interval' => 'intervalo', 'min_notice' => 'antecedência mínima',
             'max_days_ahead' => 'dias à frente', 'cancel_notice' => 'prazo para cancelar',
         ]);

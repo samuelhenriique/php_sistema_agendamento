@@ -139,9 +139,10 @@
             'estetica' => 'Brilho de carro novo e proteção que dura.',
             'higienizacao' => 'Bancos, carpetes e teto limpos de verdade.',
             'adicionais' => 'Complementos para somar ao seu serviço.',
+            'motos' => 'Lavação e polimento para a sua moto.',
         ];
         // Nomes curtos para as abas do celular.
-        $categoryShort = ['lavagem' => 'Lavação', 'estetica' => 'Estética', 'higienizacao' => 'Higienização', 'adicionais' => 'Extras'];
+        $categoryShort = ['lavagem' => 'Lavação', 'estetica' => 'Estética', 'higienizacao' => 'Higienização', 'adicionais' => 'Extras', 'motos' => 'Motos'];
     @endphp
     <section id="servicos" class="bg-zinc-50 pt-10 pb-12 sm:py-24" x-data="{ size: 'small', tab: @js($servicesByCategory->keys()->first()) }">
         <div class="mx-auto max-w-6xl px-5">

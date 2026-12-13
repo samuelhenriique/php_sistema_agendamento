@@ -104,6 +104,12 @@
                     </div>
                 @endforeach
             </div>
+            <div class="mt-4 border-t border-zinc-100 pt-5">
+                <label for="last_start" class="field-label">Recebe carro até</label>
+                <input id="last_start" name="last_start" type="time" value="{{ old('last_start', $values['last_start']) }}" class="field w-32 py-2">
+                <p class="mt-1 text-xs text-zinc-500">Último horário que o site oferece para começar um serviço. Deixe vazio para oferecer até o serviço caber antes de fechar. Pelo painel você ainda pode encaixar depois.</p>
+                @error('last_start')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
         </section>
 
         {{-- Regras da agenda --}}

@@ -22,6 +22,7 @@ class ConfiguracoesNegocio
         'pix_name' => 'negocio.pix.name',
         'pix_city' => 'negocio.pix.city',
         'hours' => 'negocio.hours',
+        'last_start' => 'negocio.last_start',
         'capacity' => 'negocio.capacity',
         'slot_interval' => 'negocio.slot_interval',
         'min_notice' => 'negocio.min_notice',
