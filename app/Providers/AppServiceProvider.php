@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Support\BusinessSettings;
+use App\Support\ConfiguracoesNegocio;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +21,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Horários, contato e Pix editados pelo painel (Configurações).
-        BusinessSettings::apply();
+        ConfiguracoesNegocio::apply();
     }
 }

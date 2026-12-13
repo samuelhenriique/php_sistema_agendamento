@@ -47,19 +47,20 @@ Site e sistema de agendamento online da [FR Lavação & Estética](https://www.i
 
 ```
 app/
-  Console/Commands/     agenda:resumo, lembretes:enviar, google:place
+  Console/Commands/     agenda:resumo, lembretes:enviar, google:place, sistema:atualizar
   Enums/                status do agendamento
-  Http/Controllers/     site (Home, Booking, Availability) e Admin/
+  Http/Controllers/     site (Inicio, Agendar, Disponibilidade) e Admin/
   Http/Requests/        validações
-  Mail/                 aviso de agendamento e resumo diário
-  Models/               Service, Customer, Vehicle, Appointment, ScheduleBlock,
-                        DeliveryZone, GalleryItem, Review
+  Mail/                 aviso de agendamento, lembrete e agenda do dia
+  Models/               Servico, Cliente, Veiculo, Agendamento, BloqueioAgenda,
+                        ZonaEntrega, ItemGaleria, Avaliacao, Despesa, Usuario
+  Rules/                TelefoneBrasileiro (DDD, celular com 9, números falsos)
   Services/
-    Availability.php    horários livres, feriados e bloqueios
-    BookingService.php  criação, remarcação e cancelamento
-    GoogleReviews.php   avaliações do Google com cache
-  Support/              Money, Pix (BR Code), Holidays, ImageUploader, OwnerNotifier
-config/business.php     dados da loja, pagamento, portes e regras da agenda
+    Disponibilidade.php horários livres, feriados e bloqueios
+    Agendador.php       criação, remarcação e cancelamento
+    AvaliacoesGoogle.php avaliações do Google com cache
+  Support/              Dinheiro, Pix (BR Code), Feriados, EnvioImagem, AvisoDono
+config/negocio.php      dados da loja, pagamento, portes e regras da agenda
 resources/views/        Blade (site, painel e e-mails)
 resources/js/           agendamento, carrossel e formulários do painel
 tests/                  testes de feature e unitários
@@ -104,7 +105,7 @@ O seeder cria os serviços da tabela de preços e o usuário do painel com `ADMI
 
 ## Configuração
 
-Os dados da loja ficam em `config/business.php` e no `.env`.
+Os dados da loja ficam em `config/negocio.php` e no `.env`.
 
 | Item | Variável ou chave |
 | --- | --- |
@@ -167,7 +168,7 @@ O site roda na hospedagem compartilhada da Hostinger, sem terminal no servidor:
 2. A Hostinger puxa esse branch para `public_html` (hPanel → Git, com implantação automática). O `.htaccess` da raiz manda tudo para a pasta `public/`.
 3. O agendador do Laravel (cron a cada minuto) roda `sistema:atualizar`, que cria a chave e o banco SQLite na primeira vez, roda as migrations, aplica `ADMIN_EMAIL`/`ADMIN_PASSWORD` e refaz os caches.
 
-O passo a passo completo, com o `.env` de produção (`.env.hostinger.example`), está em [docs/deploy-hostinger.md](docs/deploy-hostinger.md).
+O passo a passo completo, com o `.env` de produção (`.env.hostinger.example`), está em [docs/publicar-na-hostinger.md](docs/publicar-na-hostinger.md).
 ## Testes
 
 ```bash
