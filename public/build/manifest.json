@@ -1,0 +1,77 @@
+{
+  "_fonts-B172rOU8.css": {
+    "file": "assets/fonts-B172rOU8.css",
+    "src": "_fonts-B172rOU8.css"
+  },
+  "_instrument-sans-400-normal-D1W7dsQl.woff": {
+    "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
+    "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
+  },
+  "_instrument-sans-400-normal-DRC__1Mx.woff2": {
+    "file": "assets/instrument-sans-400-normal-DRC__1Mx.woff2",
+    "src": "_instrument-sans-400-normal-DRC__1Mx.woff2"
+  },
+  "_instrument-sans-500-normal-Dk9ku72i.woff2": {
+    "file": "assets/instrument-sans-500-normal-Dk9ku72i.woff2",
+    "src": "_instrument-sans-500-normal-Dk9ku72i.woff2"
+  },
+  "_instrument-sans-500-normal-Z6ESRlEs.woff": {
+    "file": "assets/instrument-sans-500-normal-Z6ESRlEs.woff",
+    "src": "_instrument-sans-500-normal-Z6ESRlEs.woff"
+  },
+  "_instrument-sans-600-normal-B7fBEWYG.woff2": {
+    "file": "assets/instrument-sans-600-normal-B7fBEWYG.woff2",
+    "src": "_instrument-sans-600-normal-B7fBEWYG.woff2"
+  },
+  "_instrument-sans-600-normal-B9e8oLYv.woff": {
+    "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
+    "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
+  },
+  "_instrument-sans-700-normal-CYfAanHo.woff2": {
+    "file": "assets/instrument-sans-700-normal-CYfAanHo.woff2",
+    "src": "_instrument-sans-700-normal-CYfAanHo.woff2"
+  },
+  "_instrument-sans-700-normal-DfAjL1vF.woff": {
+    "file": "assets/instrument-sans-700-normal-DfAjL1vF.woff",
+    "src": "_instrument-sans-700-normal-DfAjL1vF.woff"
+  },
+  "_sora-500-normal-01eiPEn0.woff2": {
+    "file": "assets/sora-500-normal-01eiPEn0.woff2",
+    "src": "_sora-500-normal-01eiPEn0.woff2"
+  },
+  "_sora-500-normal-w58xtEt9.woff": {
+    "file": "assets/sora-500-normal-w58xtEt9.woff",
+    "src": "_sora-500-normal-w58xtEt9.woff"
+  },
+  "_sora-600-normal-1_7fyUAY.woff": {
+    "file": "assets/sora-600-normal-1_7fyUAY.woff",
+    "src": "_sora-600-normal-1_7fyUAY.woff"
+  },
+  "_sora-600-normal-Cdg4DaK0.woff2": {
+    "file": "assets/sora-600-normal-Cdg4DaK0.woff2",
+    "src": "_sora-600-normal-Cdg4DaK0.woff2"
+  },
+  "_sora-700-normal-9waGdLWo.woff2": {
+    "file": "assets/sora-700-normal-9waGdLWo.woff2",
+    "src": "_sora-700-normal-9waGdLWo.woff2"
+  },
+  "_sora-700-normal-BKPfQAnC.woff": {
+    "file": "assets/sora-700-normal-BKPfQAnC.woff",
+    "src": "_sora-700-normal-BKPfQAnC.woff"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-BKIbf_1A.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-uEKxDPv-.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}

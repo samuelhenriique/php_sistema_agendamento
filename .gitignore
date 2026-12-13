@@ -1,0 +1,6 @@
+.env
+.env.backup
+database/*.sqlite*
+storage/app/versao-aplicada
+public/storage
+public/hot

@@ -1,0 +1,347 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../app/Enums/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Sora', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Azul da logo FR Estética */
+    --color-brand-50: #eef5ff;
+    --color-brand-100: #d9e8ff;
+    --color-brand-200: #bcd6ff;
+    --color-brand-300: #8ebbff;
+    --color-brand-400: #5996fb;
+    --color-brand-500: #2f74f0;
+    --color-brand-600: #0b57c9;
+    --color-brand-700: #0a47a6;
+    --color-brand-800: #0e3d86;
+    --color-brand-900: #11356b;
+
+    /* Grafite dos fundos escuros */
+    --color-ink-800: #1a1f27;
+    --color-ink-900: #11151b;
+    --color-ink-950: #0a0d11;
+
+    /* Faixa "Mais procurados" no celular: corre sem parar (a lista vem duplicada) */
+    --animate-marquee: marquee 18s linear infinite;
+
+    @keyframes marquee {
+        to {
+            transform: translateX(-50%);
+        }
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+    }
+
+    body {
+        @apply bg-white text-zinc-800 antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+}
+
+@layer components {
+    .btn,
+    .btn-primary,
+    .btn-dark,
+    .btn-ghost,
+    .btn-ghost-dark {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500;
+    }
+
+    .btn-dark {
+        @apply bg-ink-900 text-white hover:bg-ink-800;
+    }
+
+    .btn-ghost {
+        @apply text-zinc-700 ring-1 ring-zinc-200 ring-inset hover:bg-zinc-50;
+    }
+
+    .btn-ghost-dark {
+        @apply text-white ring-1 ring-white/15 ring-inset hover:bg-white/5;
+    }
+
+    .btn-sm {
+        @apply rounded-lg px-3 py-2 text-xs;
+    }
+
+    .field-label {
+        @apply mb-1.5 block text-sm font-medium text-zinc-700;
+    }
+
+    .field {
+        @apply block w-full rounded-xl border-0 bg-white px-4 py-3 text-base text-zinc-900 sm:text-sm shadow-xs ring-1 ring-zinc-200 ring-inset placeholder:text-zinc-400 focus:ring-2 focus:ring-brand-500 focus:outline-none;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-xs font-medium text-rose-600;
+    }
+
+    .card {
+        @apply rounded-2xl bg-white ring-1 ring-zinc-200/80;
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset;
+    }
+
+    .eyebrow {
+        @apply text-xs font-semibold tracking-[0.2em] text-brand-500 uppercase;
+    }
+}
+
+/* Logo animada (components/emblem) */
+@layer components {
+    .emblem-gun {
+        transform-origin: 13% 40.5%;
+        animation: emblem-gun 2.4s ease-in-out infinite;
+    }
+    .emblem-polisher {
+        animation: emblem-polisher 0.16s linear infinite;
+    }
+    .emblem-jet {
+        animation: emblem-jet 0.55s linear infinite;
+    }
+    .emblem-drop {
+        opacity: 0;
+        animation: emblem-drop 1.4s ease-out infinite;
+    }
+    .emblem-pad-glint {
+        animation: emblem-pad 0.7s linear infinite;
+    }
+    .emblem-bubble {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: emblem-bubble 4s ease-in infinite;
+    }
+
+    @keyframes emblem-gun {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(-1.2deg); }
+    }
+    @keyframes emblem-polisher {
+        0%, 100% { transform: translate(0, 0); }
+        25% { transform: translate(0.6px, -0.4px); }
+        50% { transform: translate(-0.4px, 0.5px); }
+        75% { transform: translate(0.5px, 0.3px); }
+    }
+    @keyframes emblem-jet {
+        from { stroke-dashoffset: 36; }
+        to { stroke-dashoffset: 0; }
+    }
+    @keyframes emblem-drop {
+        0% { opacity: 0; transform: translate(0, 0); }
+        15% { opacity: 1; }
+        100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 14px)); }
+    }
+    @keyframes emblem-pad {
+        from { transform: translateX(0); }
+        to { transform: translateX(96px); }
+    }
+    @keyframes emblem-bubble {
+        0% { opacity: 0; transform: translate(0, 6px) scale(0.4); }
+        15% { opacity: 1; transform: translate(0, 0) scale(1); }
+        80% { opacity: 0.9; }
+        100% { opacity: 0; transform: translate(var(--drift), -64px) scale(1.15); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .emblem-gun, .emblem-polisher, .emblem-jet, .emblem-drop, .emblem-pad-glint, .emblem-bubble { animation: none; }
+    }
+}
+
+/* Âncoras: descontam o cabeçalho fixo (no celular ele tem a faixa de atalhos embaixo). */
+@layer base {
+    section[id], footer[id] {
+        scroll-margin-top: 6.5rem;
+    }
+    #agendar {
+        scroll-margin-top: 4rem;
+    }
+    @media (min-width: 48rem) {
+        section[id], footer[id] {
+            scroll-margin-top: 4rem;
+        }
+    }
+}
+
+/* Agendamento recebido: o ✓ se desenha, segura e se redesenha em loop; o círculo pulsa e solta uma onda. */
+@layer components {
+    .check-loop-path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: check-loop-draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+    .check-loop-beat {
+        animation: check-loop-beat 2.6s ease-out infinite;
+    }
+    .check-loop-ring {
+        animation: check-loop-ring 2.6s ease-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .check-loop-path { stroke-dashoffset: 0; animation: none; }
+        .check-loop-beat, .check-loop-ring { animation: none; }
+        .check-loop-ring { opacity: 0; }
+    }
+}
+
+@keyframes check-loop-draw {
+    0% { stroke-dashoffset: 1; opacity: 1; }
+    28% { stroke-dashoffset: 0; opacity: 1; }
+    82% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes check-loop-beat {
+    0%, 22% { transform: scale(1); }
+    30% { transform: scale(1.1); }
+    40%, 100% { transform: scale(1); }
+}
+@keyframes check-loop-ring {
+    0%, 26% { transform: scale(1); opacity: 0; }
+    30% { transform: scale(1); opacity: 0.55; }
+    75%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Painel no celular: alvos de toque confortáveis e sem zoom/realce estranho. */
+@layer components {
+    .admin-ui {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 1023px) {
+        .admin-ui main .btn-sm,
+        .admin-ui header .btn-sm {
+            min-height: 2.5rem;
+            padding-inline: 0.875rem;
+            font-size: 0.8125rem;
+        }
+
+        .admin-ui .icon-btn {
+            min-width: 2.5rem;
+            min-height: 2.5rem;
+        }
+    }
+
+    .tabbar-link {
+        @apply flex flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[10.5px] leading-none font-medium text-zinc-500 transition active:scale-95;
+    }
+
+    .tabbar-link[aria-current="page"] {
+        @apply text-ink-950;
+    }
+
+    .tabbar-link[aria-current="page"] .tabbar-pill {
+        @apply bg-brand-100 text-brand-700;
+    }
+
+    .tabbar-pill {
+        @apply grid h-7 w-12 place-items-center rounded-full transition;
+    }
+}
+
+@media (max-width: 1023px) {
+    .admin-ui main label:has(> input[type="checkbox"]:not(.sr-only)) {
+        min-height: 2.5rem;
+    }
+
+    .admin-ui main input[type="checkbox"]:not(.sr-only) {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+/* Botões só de ícone (editar, apagar...) com área de toque de 40px no celular. */
+@media (max-width: 1023px) {
+    .admin-ui main :is(a, button).p-2:has(> svg:only-child) {
+        display: inline-grid;
+        place-items: center;
+        min-width: 2.5rem;
+        min-height: 2.5rem;
+    }
+}
+
+/* Espaço da barrinha de gestos (iPhone e Android): o navegador às vezes informa 0,
+   então em telas de toque garantimos um mínimo. */
+.admin-ui {
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (pointer: coarse), (max-width: 1023px) {
+    .admin-ui {
+        --safe-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);
+    }
+}
+
+/* Aviso "novo agendamento" (aparece no topo, abaixo do cabeçalho) */
+@layer components {
+    .live-pill {
+        @apply fixed left-1/2 z-40 flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-lg shadow-brand-600/30 active:scale-95;
+        top: calc(env(safe-area-inset-top, 0px) + 4.25rem);
+        transform: translateX(-50%);
+        animation: live-pill-in .35s cubic-bezier(.2, .9, .3, 1.2);
+    }
+
+    .live-pill[hidden] {
+        display: none;
+    }
+
+    @media (min-width: 1024px) {
+        .live-pill {
+            left: calc(50% + 8rem);
+            top: 5rem;
+        }
+    }
+
+    .ptr-indicator {
+        @apply pointer-events-none fixed left-1/2 z-50 grid size-10 place-items-center rounded-full bg-white text-zinc-500 shadow-lg ring-1 ring-zinc-200;
+        top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+        opacity: 0;
+        transform: translate(-50%, -3rem);
+        transition: opacity .15s;
+    }
+
+    .ptr-indicator svg {
+        @apply size-5;
+    }
+
+    .ptr-indicator.is-ready {
+        @apply text-brand-600;
+    }
+
+    .ptr-indicator.is-loading svg {
+        animation: ptr-spin .7s linear infinite;
+    }
+}
+
+@keyframes live-pill-in {
+    from { opacity: 0; transform: translate(-50%, -12px) scale(.9); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@keyframes ptr-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Desliga o "puxar" nativo do navegador no painel, para não atualizar duas vezes. */
+html:has(body.admin-ui) {
+    overscroll-behavior-y: none;
+}
