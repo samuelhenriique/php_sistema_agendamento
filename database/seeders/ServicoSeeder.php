@@ -14,9 +14,9 @@ class ServicoSeeder extends Seeder
 {
     /** Serviços de moto: preço único, qualquer porte. Também usados pela migration que os adiciona. */
     public const MOTOS = [
-        ['Lavação de moto', 'motos', 'moto', 4000, 40, 'Lavação completa da moto, com espuma, jato de pressão e secagem.'],
-        ['Lavação detalhada de moto', 'motos', 'moto', 13000, 90, 'Limpeza minuciosa de motor, rodas, corrente e cantinhos, com acabamento nos plásticos.'],
-        ['Polimento de moto', 'motos', 'moto', 15000, 180, 'Polimento da pintura e das partes cromadas, devolvendo o brilho da moto.'],
+        ['Lavação de moto', 'motos', 'moto', 4000, 60, 'Lavação completa da moto, com espuma, jato de pressão e secagem.'],
+        ['Lavação detalhada de moto', 'motos', 'moto', 13000, 100, 'Limpeza minuciosa de motor, rodas, corrente e cantinhos, com acabamento nos plásticos.'],
+        ['Polimento de moto', 'motos', 'moto', 15000, 150, 'Lavação e polimento da pintura e das partes cromadas, devolvendo o brilho da moto.'],
     ];
 
     public function run(): void

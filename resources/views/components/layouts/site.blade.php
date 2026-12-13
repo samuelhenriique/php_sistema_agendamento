@@ -181,7 +181,11 @@
         </div>
 
         <div class="relative border-t border-white/5">
-            <div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+            {{-- Na página inicial, o celular tem a barra fixa (WhatsApp + Agendar): sobra espaço embaixo para ela não cobrir o texto. --}}
+            <div @class([
+                'mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between',
+                'pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-6' => request()->routeIs('home'),
+            ])>
                 <p>© {{ date('Y') }} {{ config('negocio.name') }}. Todos os direitos reservados.</p>
                 <a href="{{ route('privacy') }}" class="hover:text-zinc-300">Política de privacidade</a>
             </div>
