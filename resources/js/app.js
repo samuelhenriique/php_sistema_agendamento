@@ -7,6 +7,7 @@ import sectionNav from './navegacao-secoes';
 import { adminBooking, slotPicker } from './painel-agendamento';
 import adminApp, { registerAdminWorker } from './painel-app';
 import { initAdminTouch } from './painel-toque';
+import { initConfirmar } from './confirmar';
 
 Alpine.plugin(collapse);
 Alpine.plugin(intersect);
@@ -24,6 +25,8 @@ Alpine.data('adminApp', adminApp);
 if (location.pathname.startsWith('/admin') && document.querySelector('link[rel=manifest]')) {
     registerAdminWorker();
 }
+
+initConfirmar();
 
 if (document.body?.classList.contains('admin-ui')) {
     initAdminTouch();

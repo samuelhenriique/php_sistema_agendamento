@@ -345,3 +345,48 @@
 html:has(body.admin-ui) {
     overscroll-behavior-y: none;
 }
+
+/* Janela de confirmação (resources/js/confirmar.js): folha de baixo no celular, caixa central no computador. */
+@layer components {
+    .confirm-fundo {
+        @apply fixed inset-0 z-[100] flex items-end justify-center bg-ink-950/60 backdrop-blur-sm sm:items-center sm:p-6;
+    }
+
+    .confirm-caixa {
+        @apply w-full max-w-sm rounded-t-3xl bg-white px-6 pt-6 text-center shadow-2xl sm:rounded-3xl sm:pb-6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem);
+        animation: confirm-caixa-entra 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .confirm-icone {
+        @apply mx-auto grid size-12 place-items-center rounded-full bg-rose-50 text-rose-600 ring-8 ring-rose-50/50;
+    }
+
+    .confirm-titulo {
+        @apply mt-4 font-display text-lg font-semibold text-balance text-zinc-900;
+    }
+
+    .confirm-texto {
+        @apply mt-2 text-sm text-pretty text-zinc-500;
+    }
+
+    .confirm-botoes {
+        @apply mt-6 grid grid-cols-2 gap-3;
+    }
+
+    .confirm-ok {
+        @apply bg-rose-600 text-white shadow-lg shadow-rose-600/25 hover:bg-rose-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600;
+    }
+
+    .confirm-saindo {
+        @apply pointer-events-none opacity-0 transition-opacity duration-150;
+    }
+}
+
+/* Só movimento, sem transparência: se a animação não rodar, a janela continua visível. */
+@keyframes confirm-caixa-entra { from { transform: translateY(1.5rem) scale(0.98); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .confirm-caixa { animation: none; }
+}
+

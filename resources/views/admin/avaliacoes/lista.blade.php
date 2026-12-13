@@ -21,7 +21,7 @@
                     <p class="truncate text-sm font-medium text-zinc-900">{{ $review->author }}</p>
                     <div class="flex shrink-0 gap-1">
                         <a href="{{ route('admin.reviews.edit', $review) }}" class="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900" title="Editar"><x-icone name="pencil" class="size-4"/></a>
-                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" x-data @submit="if (!confirm('Remover este depoimento?')) $event.preventDefault()">
+                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" data-confirm="Remover este depoimento?">
                             @csrf @method('DELETE')
                             <button class="rounded-lg p-2 text-zinc-500 hover:bg-rose-50 hover:text-rose-600" title="Remover"><x-icone name="trash" class="size-4"/></button>
                         </form>
