@@ -246,6 +246,14 @@ export default (config) => ({
     },
 
     /** Celular: todos os dias de hoje até o limite, numa faixa para deslizar. */
+    /** Horários separados em manhã e tarde, para a grade ficar mais fácil de ler. */
+    get slotGroups() {
+        return [
+            ['Manhã', this.slots.filter((s) => s.time < '12:00')],
+            ['Tarde', this.slots.filter((s) => s.time >= '12:00')],
+        ].filter(([, list]) => list.length);
+    },
+
     get stripDays() {
         const days = [];
         for (let d = this.today; d <= this.maxDate; d = addDays(d, 1)) days.push(this.dayInfo(d));

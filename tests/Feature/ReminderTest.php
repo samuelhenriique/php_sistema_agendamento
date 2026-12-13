@@ -80,12 +80,26 @@ class ReminderTest extends TestCase
         $this->assertStringContainsString('Paula', $html);
     }
 
+    public function test_right_after_booking_page_highlights_whatsapp_instead_of_confirmation(): void
+    {
+        $a = $this->book();
+
+        $this->withSession(['just_booked' => true])->get(route('booking.show', $a))
+            ->assertSee('Agendamento recebido!')
+            ->assertSee('Próximo passo')
+            ->assertSee('Enviar no WhatsApp')
+            ->assertSee($a->totalLabel())
+            ->assertDontSee('Confirmar presença');
+    }
+
     public function test_customer_confirms_presence(): void
     {
         Mail::fake();
         config(['business.notify_email' => 'dono@example.com']);
         $a = $this->book();
 
+        // Logo depois de agendar, o destaque é o WhatsApp; nas visitas seguintes, a confirmação de presença.
+        $this->get(route('booking.show', $a))->assertSee('Enviar no WhatsApp')->assertDontSee('Confirmar presença');
         $this->get(route('booking.show', $a))->assertSee('Confirmar presença');
         $this->post(route('booking.confirm', $a))->assertRedirect();
 

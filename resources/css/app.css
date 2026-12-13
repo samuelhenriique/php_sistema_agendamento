@@ -183,3 +183,165 @@
         }
     }
 }
+
+/* Agendamento recebido: o ✓ se desenha, segura e se redesenha em loop; o círculo pulsa e solta uma onda. */
+@layer components {
+    .check-loop-path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: check-loop-draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+    .check-loop-beat {
+        animation: check-loop-beat 2.6s ease-out infinite;
+    }
+    .check-loop-ring {
+        animation: check-loop-ring 2.6s ease-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .check-loop-path { stroke-dashoffset: 0; animation: none; }
+        .check-loop-beat, .check-loop-ring { animation: none; }
+        .check-loop-ring { opacity: 0; }
+    }
+}
+
+@keyframes check-loop-draw {
+    0% { stroke-dashoffset: 1; opacity: 1; }
+    28% { stroke-dashoffset: 0; opacity: 1; }
+    82% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes check-loop-beat {
+    0%, 22% { transform: scale(1); }
+    30% { transform: scale(1.1); }
+    40%, 100% { transform: scale(1); }
+}
+@keyframes check-loop-ring {
+    0%, 26% { transform: scale(1); opacity: 0; }
+    30% { transform: scale(1); opacity: 0.55; }
+    75%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Painel no celular: alvos de toque confortáveis e sem zoom/realce estranho. */
+@layer components {
+    .admin-ui {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 1023px) {
+        .admin-ui main .btn-sm,
+        .admin-ui header .btn-sm {
+            min-height: 2.5rem;
+            padding-inline: 0.875rem;
+            font-size: 0.8125rem;
+        }
+
+        .admin-ui .icon-btn {
+            min-width: 2.5rem;
+            min-height: 2.5rem;
+        }
+    }
+
+    .tabbar-link {
+        @apply flex flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[10.5px] leading-none font-medium text-zinc-500 transition active:scale-95;
+    }
+
+    .tabbar-link[aria-current="page"] {
+        @apply text-ink-950;
+    }
+
+    .tabbar-link[aria-current="page"] .tabbar-pill {
+        @apply bg-brand-100 text-brand-700;
+    }
+
+    .tabbar-pill {
+        @apply grid h-7 w-12 place-items-center rounded-full transition;
+    }
+}
+
+@media (max-width: 1023px) {
+    .admin-ui main label:has(> input[type="checkbox"]:not(.sr-only)) {
+        min-height: 2.5rem;
+    }
+
+    .admin-ui main input[type="checkbox"]:not(.sr-only) {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+/* Botões só de ícone (editar, apagar...) com área de toque de 40px no celular. */
+@media (max-width: 1023px) {
+    .admin-ui main :is(a, button).p-2:has(> svg:only-child) {
+        display: inline-grid;
+        place-items: center;
+        min-width: 2.5rem;
+        min-height: 2.5rem;
+    }
+}
+
+/* Espaço da barrinha de gestos (iPhone e Android): o navegador às vezes informa 0,
+   então em telas de toque garantimos um mínimo. */
+.admin-ui {
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (pointer: coarse), (max-width: 1023px) {
+    .admin-ui {
+        --safe-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);
+    }
+}
+
+/* Aviso "novo agendamento" (aparece no topo, abaixo do cabeçalho) */
+@layer components {
+    .live-pill {
+        @apply fixed left-1/2 z-40 flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-lg shadow-brand-600/30 active:scale-95;
+        top: calc(env(safe-area-inset-top, 0px) + 4.25rem);
+        transform: translateX(-50%);
+        animation: live-pill-in .35s cubic-bezier(.2, .9, .3, 1.2);
+    }
+
+    .live-pill[hidden] {
+        display: none;
+    }
+
+    @media (min-width: 1024px) {
+        .live-pill {
+            left: calc(50% + 8rem);
+            top: 5rem;
+        }
+    }
+
+    .ptr-indicator {
+        @apply pointer-events-none fixed left-1/2 z-50 grid size-10 place-items-center rounded-full bg-white text-zinc-500 shadow-lg ring-1 ring-zinc-200;
+        top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+        opacity: 0;
+        transform: translate(-50%, -3rem);
+        transition: opacity .15s;
+    }
+
+    .ptr-indicator svg {
+        @apply size-5;
+    }
+
+    .ptr-indicator.is-ready {
+        @apply text-brand-600;
+    }
+
+    .ptr-indicator.is-loading svg {
+        animation: ptr-spin .7s linear infinite;
+    }
+}
+
+@keyframes live-pill-in {
+    from { opacity: 0; transform: translate(-50%, -12px) scale(.9); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@keyframes ptr-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Desliga o "puxar" nativo do navegador no painel, para não atualizar duas vezes. */
+html:has(body.admin-ui) {
+    overscroll-behavior-y: none;
+}

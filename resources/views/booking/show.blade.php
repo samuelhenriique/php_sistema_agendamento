@@ -1,12 +1,20 @@
-<x-layouts.site title="Agendamento {{ $appointment->code }}">
-    @php $status = $appointment->status; @endphp
-    <section class="relative isolate overflow-hidden bg-ink-950 pt-32 pb-40 text-white">
+<x-layouts.site title="Agendamento nº {{ $appointment->number }}">
+    @php
+        $status = $appointment->status;
+        $justBooked = session('just_booked');
+    @endphp
+    <section class="relative isolate overflow-hidden bg-ink-950 pt-24 pb-36 text-white sm:pt-32 sm:pb-40">
         <div class="pointer-events-none absolute -top-40 left-1/2 -z-10 size-[44rem] -translate-x-1/2 rounded-full bg-brand-500/15 blur-3xl"></div>
         <div class="mx-auto max-w-2xl px-5 text-center">
-            @if (session('just_booked'))
-                <span class="mx-auto grid size-16 place-items-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/40"><x-icon name="check" class="size-8"/></span>
-                <h1 class="mt-6 font-display text-3xl font-semibold sm:text-4xl">Agendamento recebido!</h1>
-                <p class="mt-3 text-zinc-400">Falta só um passo: envie a mensagem no WhatsApp para a gente confirmar seu horário.</p>
+            @if ($justBooked)
+                <span class="relative mx-auto grid size-12 place-items-center sm:size-16" aria-hidden="true">
+                    <span class="check-loop-ring absolute inset-0 rounded-full bg-brand-500"></span>
+                    <span class="check-loop-beat relative grid size-full place-items-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/40">
+                        <svg class="size-6 sm:size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path class="check-loop-path" pathLength="1" d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                </span>
+                <h1 class="mt-4 font-display text-2xl font-semibold sm:mt-6 sm:text-4xl">Agendamento recebido!</h1>
+                <p class="mt-2 text-sm text-zinc-400 sm:mt-3 sm:text-base">Seu horário já está reservado. Confira os detalhes abaixo.</p>
             @else
                 <p class="eyebrow">Seu agendamento</p>
                 <h1 class="mt-3 font-display text-3xl font-semibold sm:text-4xl">{{ $appointment->starts_at->translatedFormat('d \d\e F') }}, às {{ $appointment->starts_at->format('H:i') }}</h1>
@@ -14,7 +22,7 @@
         </div>
     </section>
 
-    <section class="relative -mt-28 pb-24">
+    <section class="relative -mt-28 pb-24 sm:-mt-28">
         <div class="mx-auto max-w-2xl px-5">
             @if (session('status'))
                 <div class="mb-4 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">{{ session('status') }}</div>
@@ -23,13 +31,45 @@
             <div class="card overflow-hidden shadow-xl shadow-zinc-900/5">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-6 py-5">
                     <div>
-                        <p class="text-xs text-zinc-500">Código</p>
-                        <p class="font-mono text-lg font-semibold tracking-wider text-zinc-900">{{ $appointment->code }}</p>
+                        <p class="text-xs text-zinc-500">Agendamento</p>
+                        <p class="font-display text-lg font-semibold text-zinc-900">nº {{ $appointment->number }}</p>
                     </div>
                     <span class="badge {{ $status->badge() }}">{{ $status->label() }}</span>
                 </div>
 
-                @if ($appointment->canBeConfirmedByCustomer())
+                {{-- O essencial logo no topo: quando e quanto --}}
+                <div class="flex items-center gap-4 border-b border-zinc-100 px-6 py-5">
+                    <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink-950 text-center leading-none text-white">
+                        <span>
+                            <span class="block font-display text-xl font-semibold">{{ $appointment->starts_at->format('d') }}</span>
+                            <span class="mt-0.5 block text-[10px] font-medium tracking-wider text-zinc-400 uppercase">{{ str_replace('.', '', $appointment->starts_at->translatedFormat('M')) }}</span>
+                        </span>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold text-zinc-900 first-letter:uppercase">{{ $appointment->starts_at->translatedFormat('l') }}, {{ $appointment->starts_at->format('H:i') }}</p>
+                        <p class="truncate text-sm text-zinc-500">{{ $appointment->services->pluck('name')->join(', ', ' e ') }}</p>
+                        <p class="mt-0.5 text-sm sm:hidden"><span class="font-display font-semibold text-zinc-900">{{ $appointment->totalLabel() }}</span> <span class="text-zinc-500">na entrega</span></p>
+                    </div>
+                    <div class="hidden shrink-0 text-right sm:block">
+                        <p class="font-display text-lg font-semibold text-zinc-900">{{ $appointment->totalLabel() }}</p>
+                        <p class="text-xs text-zinc-500">na entrega</p>
+                    </div>
+                </div>
+
+                @if ($justBooked && $status->blocksSchedule())
+                    {{-- Próximo passo (opcional): avisar pelo WhatsApp --}}
+                    <div class="border-b border-zinc-100 bg-[#25D366]/[0.07] px-6 py-5">
+                        <p class="flex items-center gap-2 text-[11px] font-semibold tracking-wider text-emerald-700 uppercase">
+                            <span class="size-1.5 rounded-full bg-emerald-500"></span> Próximo passo · opcional
+                        </p>
+                        <p class="mt-1.5 font-semibold text-zinc-900">Mande a mensagem pronta no WhatsApp</p>
+                        <p class="mt-0.5 text-sm text-zinc-600">Assim a gente confirma seu horário mais rápido e você já fica com nosso contato salvo.</p>
+                        <a href="{{ $appointment->businessWhatsappUrl() }}" target="_blank" rel="noopener"
+                           class="btn mt-4 h-12 w-full bg-[#25D366] text-base text-white shadow-md shadow-[#25D366]/30 hover:bg-[#1ebe5b] sm:w-auto sm:px-6">
+                            <x-brand name="whatsapp" class="size-5"/> Enviar no WhatsApp
+                        </a>
+                    </div>
+                @elseif ($appointment->canBeConfirmedByCustomer())
                     <div id="confirmar" class="flex flex-col gap-4 border-b border-zinc-100 bg-brand-50/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <p class="font-semibold text-zinc-900">Vai dar certo esse horário?</p>
@@ -80,7 +120,7 @@
                     <div class="sm:col-span-2">
                         <dt class="text-zinc-500">Pagamento</dt>
                         <dd class="mt-2 flex items-center gap-3 rounded-xl bg-brand-50/60 px-4 py-3 ring-1 ring-brand-100">
-                            <span class="grid size-9 place-items-center rounded-lg bg-brand-600 text-white"><x-icon :name="$appointment->paymentIcon()" class="size-5"/></span>
+                            <x-payment-logo :method="$appointment->payment_method" size="md" class="shrink-0"/>
                             <span><span class="block font-medium text-zinc-900">{{ $appointment->paymentLabel() }}</span><span class="block text-xs text-zinc-500">{{ config('business.payment_note') }} Nada foi cobrado agora.</span></span>
                         </dd>
                     </div>
@@ -92,7 +132,7 @@
                     @endif
                     @if ($appointment->payment_method === 'pix' && \App\Support\Pix::enabled() && $status !== \App\Enums\AppointmentStatus::Canceled)
                         @php
-                            $pixCode = \App\Support\Pix::payload($appointment->total_cents, $appointment->code);
+                            $pixCode = \App\Support\Pix::payload($appointment->total_cents, 'AG'.$appointment->number);
                         @endphp
                         <div class="sm:col-span-2" x-data="{ copied: false, qr: false }">
                             <dt class="text-zinc-500">Pix para a entrega</dt>
@@ -125,8 +165,8 @@
                 </dl>
 
                 <div class="flex flex-col gap-3 border-t border-zinc-100 bg-zinc-50/60 px-6 py-5 sm:flex-row">
-                    @if ($status->blocksSchedule())
-                        <a href="{{ $appointment->businessWhatsappUrl() }}" target="_blank" rel="noopener" class="btn flex-1 bg-emerald-500 text-white hover:bg-emerald-600">
+                    @if ($status->blocksSchedule() && ! $justBooked)
+                        <a href="{{ $appointment->businessWhatsappUrl() }}" target="_blank" rel="noopener" class="btn flex-1 bg-[#25D366] text-white hover:bg-[#1ebe5b]">
                             <x-brand name="whatsapp" class="size-5"/> Enviar no WhatsApp
                         </a>
                     @endif
@@ -134,7 +174,9 @@
                 </div>
             </div>
 
-            <p class="mt-6 text-center text-sm text-zinc-500">Guarde este link: por ele você acompanha o status do agendamento.</p>
+            @if ($appointment->isUpcoming())
+                <p class="mt-6 text-center text-sm text-zinc-500">Este aparelho já lembra do seu horário: é só abrir o site de novo para ver ou cancelar.</p>
+            @endif
 
             @if ($appointment->canBeCanceledByCustomer())
                 <form method="POST" action="{{ route('booking.cancel', $appointment) }}" class="mt-4 text-center"
