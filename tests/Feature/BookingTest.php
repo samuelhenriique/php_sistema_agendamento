@@ -69,11 +69,51 @@ class BookingTest extends TestCase
 
         $this->get(route('booking.show', $appointment))
             ->assertOk()
-            ->assertSee($appointment->code)
+            ->assertSee('nº '.$appointment->number)
+            ->assertDontSee($appointment->code)
             ->assertSee('Pix')
             ->assertSee('wa.me/'.config('business.whatsapp'), false);
 
         $this->assertStringContainsString('Pagamento: Pix (na hora)', $appointment->whatsappMessage());
+        $this->assertStringContainsString('Agendamento nº '.$appointment->number, $appointment->whatsappMessage());
+    }
+
+    public function test_page_opens_by_secret_link_and_old_code_links_keep_working(): void
+    {
+        $this->post('/agendar', $this->payload());
+        $appointment = Appointment::sole();
+
+        $this->assertMatchesRegularExpression('/^[a-z0-9]{6}$/', $appointment->token);
+        $link = $appointment->number.'-'.$appointment->token;
+        $this->assertStringEndsWith('/agendamento/'.$link, route('booking.show', $appointment));
+        $this->get('/agendamento/'.$link)->assertOk();
+        $this->get('/agendamento/'.strtoupper($link))->assertOk();
+        // Número certo com parte secreta errada, ou só a parte secreta: não abre.
+        $this->get('/agendamento/'.$appointment->number.'-zzzzzz')->assertNotFound();
+        $this->get('/agendamento/'.($appointment->number + 1).'-'.$appointment->token)->assertNotFound();
+        $this->get('/agendamento/'.$appointment->token)->assertNotFound();
+        $this->get('/agendamento/'.$appointment->code)->assertOk();
+        $this->get('/agendamento/'.strtolower($appointment->code))->assertOk();
+        $this->get('/agendamento/'.$appointment->number)->assertNotFound();
+        $this->get('/agendamento/naoexiste123')->assertNotFound();
+    }
+
+    public function test_home_remembers_the_next_appointment_on_this_device(): void
+    {
+        $this->post('/agendar', $this->payload());
+        $appointment = Appointment::sole();
+
+        $this->get('/')->assertOk()->assertDontSee('Seu próximo horário');
+
+        $this->get(route('booking.show', $appointment))->assertCookie('meu_agendamento', $appointment->token);
+        $this->withCookie('meu_agendamento', $appointment->token)->get('/')
+            ->assertSee('Seu próximo horário')
+            ->assertSee(route('booking.show', $appointment), false);
+
+        // Cancelado: o cartão some e o cookie é apagado.
+        $this->post(route('booking.cancel', $appointment));
+        $this->withCookie('meu_agendamento', $appointment->token)->get('/')->assertDontSee('Seu próximo horário');
+        $this->withCookie('meu_agendamento', $appointment->token)->get(route('booking.show', $appointment))->assertCookieExpired('meu_agendamento');
     }
 
     public function test_payment_method_must_be_pix_card_or_cash(): void

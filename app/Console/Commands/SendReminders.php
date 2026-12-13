@@ -33,7 +33,7 @@ class SendReminders extends Command
                 $sent++;
             } catch (Throwable $e) {
                 // Um e-mail com problema não impede os outros; tenta de novo na próxima rodada.
-                Log::error('Falha ao enviar lembrete', ['code' => $appointment->code, 'error' => $e->getMessage()]);
+                Log::error('Falha ao enviar lembrete', ['number' => $appointment->number, 'error' => $e->getMessage()]);
             }
         }
 

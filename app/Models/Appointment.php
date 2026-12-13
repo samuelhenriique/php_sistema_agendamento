@@ -7,9 +7,11 @@ use App\Services\GoogleReviews;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -18,9 +20,30 @@ use Illuminate\Support\Str;
  * @property Carbon $starts_at
  * @property Carbon $ends_at
  */
-#[Fillable(['code', 'customer_id', 'vehicle_id', 'vehicle_size', 'starts_at', 'ends_at', 'status', 'source', 'total_cents', 'payment_method', 'pickup', 'delivery_zone_id', 'delivery_fee_cents', 'duration_minutes', 'address', 'notes', 'canceled_at', 'reminded_at', 'customer_confirmed_at'])]
+#[Fillable(['code', 'token', 'customer_id', 'vehicle_id', 'vehicle_size', 'starts_at', 'ends_at', 'status', 'source', 'total_cents', 'payment_method', 'pickup', 'delivery_zone_id', 'delivery_fee_cents', 'duration_minutes', 'address', 'notes', 'canceled_at', 'reminded_at', 'customer_confirmed_at', 'ready_notified_at'])]
 class Appointment extends Model
 {
+    /** O número mostrado ao cliente começa em 1001 (id 1 = nº 1001), para não parecer "agendamento nº 3". */
+    public const NUMBER_OFFSET = 1000;
+
+    protected static function booted(): void
+    {
+        // Parte secreta do link da página do cliente (/agendamento/1042-k7q9xp).
+        static::creating(function (self $a) {
+            $a->token ??= self::newToken();
+        });
+    }
+
+    /** 6 letras/números minúsculos: 36^6 ≈ 2 bilhões de combinações para cada número. */
+    public static function newToken(): string
+    {
+        do {
+            $token = collect(range(1, 6))->map(fn () => 'abcdefghijklmnopqrstuvwxyz0123456789'[random_int(0, 35)])->join('');
+        } while (static::where('token', $token)->exists());
+
+        return $token;
+    }
+
     protected function casts(): array
     {
         return [
@@ -29,6 +52,7 @@ class Appointment extends Model
             'canceled_at' => 'datetime',
             'reminded_at' => 'datetime',
             'customer_confirmed_at' => 'datetime',
+            'ready_notified_at' => 'datetime',
             'status' => AppointmentStatus::class,
             'total_cents' => 'integer',
             'pickup' => 'boolean',
@@ -39,7 +63,44 @@ class Appointment extends Model
 
     public function getRouteKeyName(): string
     {
-        return 'code';
+        return 'token';
+    }
+
+    /** Link curto e legível: número + parte secreta, ex.: 1042-k7q9xp. */
+    public function getRouteKey(): string
+    {
+        return $this->number.'-'.$this->token;
+    }
+
+    /** Abre por "1042-k7q9xp" (número e parte secreta precisam bater); links antigos, com o código de 8 letras, continuam funcionando. */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        if (preg_match('/^(\d+)-([a-z0-9]{6})$/i', (string) $value, $m)) {
+            return static::whereKey((int) $m[1] - self::NUMBER_OFFSET)->where('token', strtolower($m[2]))->firstOrFail();
+        }
+
+        return static::where('code', strtoupper((string) $value))->firstOrFail();
+    }
+
+    /** Número amigável do agendamento ("nº 1042"), para falar, buscar e mostrar. */
+    protected function number(): Attribute
+    {
+        return Attribute::get(fn () => $this->id ? $this->id + self::NUMBER_OFFSET : null);
+    }
+
+    /** Converte "1042" ou "#1042" no id do agendamento (null se não for um número válido). */
+    public static function idFromNumber(string $term): ?int
+    {
+        if (! preg_match('/^(?:n?º\s*|#)?(\d{4,9})$/u', trim($term), $m)) {
+            return null;
+        }
+        $id = (int) $m[1] - self::NUMBER_OFFSET;
+
+        return $id > 0 ? $id : null;
     }
 
     public function customer(): BelongsTo
@@ -50,6 +111,11 @@ class Appointment extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(AppointmentPhoto::class)->oldest();
     }
 
     public function services(): BelongsToMany
@@ -166,7 +232,7 @@ Até lá!";
         $lines = [
             '*Novo agendamento - '.config('business.name').'*',
             '',
-            'Código: '.$this->code,
+            'Agendamento nº '.$this->number,
             'Cliente: '.$this->customer->name,
             'Veículo: '.$this->vehicle->model.($this->vehicle->plate ? ' ('.$this->vehicle->plate.')' : '').($this->vehicleSizeLabel() ? ' · '.$this->vehicleSizeLabel() : ''),
             'Serviços: '.$this->serviceNames(),
@@ -188,6 +254,23 @@ Até lá!";
     }
 
     /** Mensagem pós-serviço pedindo avaliação no Google. */
+    /** Mensagem "seu carro está pronto", enviada pelo dono ao concluir o serviço. */
+    public function readyMessage(): string
+    {
+        $first = Str::before(trim($this->customer->name), ' ');
+        $car = $this->vehicle?->model ? 'Seu '.$this->vehicle->model : 'Seu carro';
+        $close = config('business.hours')[now()->dayOfWeek][1] ?? null;
+        $pix = $this->payment_method === 'pix' && config('business.pix.key')
+            ? "\nChave Pix: ".config('business.pix.key')
+            : '';
+
+        return "Olá, {$first}! Aqui é da ".config('business.name').". {$car} está pronto! ✨\n\n"
+            .'Total: '.$this->totalLabel().' ('.$this->paymentLabel().', na entrega).'.$pix."\n\n"
+            .($this->pickup
+                ? 'Já estamos saindo para levar ele até você.'
+                : 'Pode vir buscar quando quiser'.($close ? ', estamos aqui até as '.substr($close, 0, 2).'h' : '').'.');
+    }
+
     public function reviewRequestMessage(): string
     {
         $first = Str::before(trim($this->customer->name), ' ');
@@ -200,5 +283,19 @@ Até lá!";
     public function businessWhatsappUrl(): string
     {
         return 'https://wa.me/'.config('business.whatsapp').'?text='.rawurlencode($this->whatsappMessage());
+    }
+
+    /** Agendamentos futuros esperando confirmação (número vermelho no menu). */
+    public static function pendingCount(): int
+    {
+        return static::where('status', AppointmentStatus::Pending)->where('starts_at', '>=', now())->count();
+    }
+
+    /** Muda sempre que um agendamento é criado, alterado ou apagado. */
+    public static function pulseSignature(): string
+    {
+        $row = static::query()->toBase()->selectRaw('max(id) as max_id, max(updated_at) as last, count(*) as total')->first();
+
+        return substr(md5($row->max_id.'|'.$row->last.'|'.$row->total), 0, 12);
     }
 }

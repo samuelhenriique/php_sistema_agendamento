@@ -16,6 +16,23 @@
 
         <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-20 pb-8 sm:pt-28 sm:pb-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:pt-36 lg:pb-24">
             <div class="min-w-0">
+                @if ($myAppointment)
+                    {{-- Quem já agendou por este aparelho vê o próximo horário logo de cara --}}
+                    <a href="{{ route('booking.show', $myAppointment) }}" class="group mb-5 flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 pr-4 ring-1 ring-white/10 transition hover:bg-white/10 sm:mb-6 sm:max-w-md">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-600 text-center leading-none text-white">
+                            <span>
+                                <span class="block font-display text-lg font-semibold">{{ $myAppointment->starts_at->format('d') }}</span>
+                                <span class="mt-0.5 block text-[9px] font-medium tracking-wider text-brand-100 uppercase">{{ str_replace('.', '', $myAppointment->starts_at->translatedFormat('M')) }}</span>
+                            </span>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-[11px] font-semibold tracking-wider text-brand-300 uppercase">Seu próximo horário</span>
+                            <span class="block font-semibold text-white first-letter:uppercase">{{ $myAppointment->starts_at->isToday() ? 'hoje' : ($myAppointment->starts_at->isTomorrow() ? 'amanhã' : $myAppointment->starts_at->translatedFormat('l')) }}, às {{ $myAppointment->starts_at->format('H:i') }}</span>
+                            <span class="block truncate text-xs text-zinc-400">{{ $myAppointment->services->pluck('name')->join(', ', ' e ') }}</span>
+                        </span>
+                        <span class="flex shrink-0 items-center gap-1 text-sm font-medium text-brand-300 group-hover:text-white">Ver <x-icon name="arrow-right" class="size-4"/></span>
+                    </a>
+                @endif
                 <div class="flex flex-wrap items-center gap-2">
                     <p @class([
                         'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ring-1',
@@ -163,7 +180,7 @@
                         </button>
                     @endforeach
                 </div>
-                <div class="-mx-5 mt-2.5 overflow-x-auto px-5 [scrollbar-width:none]">
+                <div class="-mx-5 mt-2.5 overflow-x-auto px-5 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none]">
                     <div class="flex w-max gap-1.5" role="tablist" aria-label="Categorias de serviço">
                         @foreach ($servicesByCategory as $category => $items)
                             <button type="button" role="tab" @click="tab = '{{ $category }}'; $nextTick(() => { const top = $refs.list.getBoundingClientRect().top; if (top < 230) window.scrollBy({ top: top - 230 }) })" :aria-selected="tab === '{{ $category }}'"
@@ -205,13 +222,23 @@
                                                 @endif
                                             </span>
                                             <span class="mt-1 hidden text-sm leading-relaxed text-zinc-500 sm:block">{{ $service->description }}</span>
-                                            <span class="mt-0.5 flex items-center gap-1 text-xs whitespace-nowrap text-zinc-400 sm:mt-2 sm:font-medium">
+                                            <span class="mt-1 flex items-center gap-1 text-xs whitespace-nowrap text-zinc-400 sm:mt-2 sm:font-medium">
                                                 <x-icon name="clock" class="size-3.5"/> {{ $service->durationLabel() }}
                                                 <x-icon name="chevron-down" class="ml-0.5 size-3.5 text-brand-600 transition sm:hidden" ::class="info && 'rotate-180'"/>
+                                                {{-- Celular: preço na mesma linha da duração, para o nome usar a largura toda --}}
+                                                <span class="ml-auto pl-2 font-display text-[15px] font-semibold text-zinc-900 sm:hidden">
+                                                    @if ($service->hasSizePricing())
+                                                        @foreach ($service->priceTable() as $sz => $price)
+                                                            <span x-show="size === '{{ $sz }}'" @if (! $loop->first) x-cloak @endif>{{ $price === null ? 'Sob consulta' : \App\Support\Money::format($price) }}</span>
+                                                        @endforeach
+                                                    @else
+                                                        {{ $service->priceLabel() }}
+                                                    @endif
+                                                </span>
                                             </span>
                                         </button>
 
-                                        <div class="shrink-0 text-right sm:self-center">
+                                        <div class="hidden shrink-0 text-right sm:block sm:self-center">
                                             @if ($service->hasSizePricing())
                                                 @foreach ($service->priceTable() as $sz => $price)
                                                     <p x-show="size === '{{ $sz }}'" @if (! $loop->first) x-cloak @endif
@@ -515,19 +542,28 @@
 
                         <div class="mt-4 grid gap-2.5 sm:mt-6 sm:grid-cols-2 sm:gap-3">
                             <template x-for="service in services" :key="service.id">
-                                <button type="button" @click="toggle(service.id)"
-                                        class="flex items-start gap-3 rounded-xl p-3.5 text-left ring-1 transition sm:gap-4 sm:p-4"
-                                        :class="isSelected(service.id) ? 'bg-brand-50/60 ring-2 ring-brand-500' : 'ring-zinc-200 hover:ring-zinc-300'">
-                                    <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md ring-1 transition"
-                                          :class="isSelected(service.id) ? 'bg-brand-500 text-white ring-brand-500' : 'ring-zinc-300'">
-                                        <x-icon name="check" class="size-3.5" x-show="isSelected(service.id)"/>
-                                    </span>
-                                    <span class="flex-1">
-                                        <span class="flex items-baseline justify-between gap-3">
-                                            <span class="font-semibold text-zinc-900" x-text="service.name"></span>
-                                            <span class="shrink-0 text-right leading-tight"><span x-show="fromPrice(service)" class="block text-[11px] font-normal text-zinc-500">a partir de</span><span class="font-semibold text-zinc-900" x-text="priceText(service)" :class="priceOf(service) === null && 'text-sm font-medium text-zinc-400'"></span></span>
+                                <button type="button" @click="toggle(service.id)" :aria-pressed="isSelected(service.id)"
+                                        class="flex items-start gap-3 rounded-2xl p-4 text-left ring-1 transition active:scale-[0.99]"
+                                        :class="isSelected(service.id) ? 'bg-brand-50/60 ring-2 ring-brand-500' : 'bg-white ring-zinc-200 hover:ring-zinc-300'">
+                                    {{-- Ícone do serviço, sem fundo (mesmo estilo da lista de serviços) --}}
+                                    <svg class="mt-0.5 size-6 shrink-0 transition" :class="isSelected(service.id) ? 'text-brand-600' : 'text-zinc-400'"
+                                         xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                                         x-html="service.iconPaths"></svg>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex items-start justify-between gap-3">
+                                            <span class="font-semibold leading-snug text-zinc-900" x-text="service.name"></span>
+                                            <span class="grid size-5 shrink-0 place-items-center rounded-full ring-1 transition"
+                                                  :class="isSelected(service.id) ? 'bg-brand-600 text-white ring-brand-600' : 'ring-zinc-300'">
+                                                <x-icon name="check" class="size-3.5" x-show="isSelected(service.id)"/>
+                                            </span>
                                         </span>
-                                        <span class="mt-1 block text-xs text-zinc-500" x-text="minutes(service.duration)"></span>
+                                        <span x-show="service.description" class="mt-1 line-clamp-2 block text-xs leading-relaxed text-zinc-500" x-text="service.description"></span>
+                                        <span class="mt-2.5 flex items-end justify-between gap-3">
+                                            <span class="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600">
+                                                <x-icon name="clock" class="size-3"/> <span x-text="minutes(service.duration)"></span>
+                                            </span>
+                                            <span class="text-right leading-tight"><span x-show="fromPrice(service)" class="block text-[11px] text-zinc-500">a partir de</span><span class="font-display font-semibold text-zinc-900" x-text="priceText(service)" :class="priceOf(service) === null && 'text-sm font-medium text-zinc-400'"></span></span>
+                                        </span>
                                     </span>
                                 </button>
                             </template>
@@ -587,7 +623,7 @@
                         </div>
 
                         {{-- Celular: faixa com todos os dias para deslizar --}}
-                        <div x-show="!calOpen" x-ref="strip" class="-mx-5 mt-3 overflow-x-auto px-5 pt-1 pb-2 [scrollbar-width:none] sm:hidden"
+                        <div x-show="!calOpen" x-ref="strip" class="-mx-5 mt-3 overflow-x-auto px-5 pt-1 pb-2 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:hidden"
                              x-effect="date && $nextTick(() => centerDay($refs.strip, date))">
                             <div class="flex w-max gap-2">
                                 <template x-for="day in stripDays" :key="day.iso">
@@ -655,12 +691,23 @@
                                     <p class="mb-3 text-sm font-medium text-zinc-700 first-letter:uppercase" x-text="dateLabel"></p>
                                     <p x-show="closed" class="rounded-xl bg-zinc-50 p-6 text-center text-sm text-zinc-500" x-text="closedReason ? closedReason + '. Não abrimos nesse dia.' : 'Não abrimos nesse dia.'"></p>
                                     <p x-show="!closed && availableCount === 0" class="rounded-xl bg-amber-50 p-6 text-center text-sm text-amber-800">Sem horários livres para esse dia. Tente outra data.</p>
-                                    <div x-show="!closed && availableCount > 0" class="grid grid-cols-4 gap-2 sm:grid-cols-5">
-                                        <template x-for="slot in slots" :key="slot.time">
-                                            <button type="button" @click="time = slot.time; stepError = ''" :disabled="!slot.available"
-                                                    class="h-11 rounded-xl text-sm font-medium ring-1 transition sm:h-12"
-                                                    :class="time === slot.time ? 'bg-brand-600 text-white ring-brand-600' : (slot.available ? 'ring-zinc-200 hover:ring-brand-500' : 'cursor-not-allowed text-zinc-300 line-through ring-zinc-100')"
-                                                    x-text="slot.time"></button>
+                                    <div x-show="!closed && availableCount > 0" class="space-y-4">
+                                        <template x-for="[period, list] in slotGroups" :key="period">
+                                            <div>
+                                                <p class="mb-2 flex items-center gap-2 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
+                                                    <span x-text="period"></span>
+                                                    <span class="h-px flex-1 bg-zinc-100"></span>
+                                                    <span class="font-medium tracking-normal normal-case" x-text="list.filter((s) => s.available).length + ' livres'"></span>
+                                                </p>
+                                                <div class="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                                                    <template x-for="slot in list" :key="slot.time">
+                                                        <button type="button" @click="time = slot.time; stepError = ''" :disabled="!slot.available"
+                                                                class="h-11 rounded-xl text-sm font-medium tabular-nums ring-1 transition active:scale-95 sm:h-12"
+                                                                :class="time === slot.time ? 'bg-brand-600 text-white shadow-md shadow-brand-600/25 ring-brand-600' : (slot.available ? 'bg-white text-zinc-900 ring-zinc-200 hover:ring-brand-500' : 'cursor-not-allowed text-zinc-300 line-through ring-zinc-100')"
+                                                                x-text="slot.time"></button>
+                                                    </template>
+                                                </div>
+                                            </div>
                                         </template>
                                     </div>
                                 </div>
@@ -670,6 +717,44 @@
 
                     {{-- Passo 3: dados --}}
                     <div x-show="step === 3" x-cloak>
+                        {{-- Resumo do que está sendo agendado (celular; no desktop fica na lateral) --}}
+                        <div class="mb-7 overflow-hidden rounded-2xl bg-ink-950 text-white lg:hidden">
+                            <div class="p-4">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-start gap-3">
+                                        <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-center leading-none">
+                                            <span>
+                                                <span class="block font-display text-lg font-semibold" x-text="date ? date.slice(8, 10) : ''"></span>
+                                                <span class="block text-[9px] font-medium tracking-wider text-zinc-400 uppercase" x-text="date ? new Date(date + 'T12:00').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : ''"></span>
+                                            </span>
+                                        </span>
+                                        <div class="leading-tight">
+                                            <p class="text-[11px] font-semibold tracking-wider text-brand-300 uppercase">Seu horário</p>
+                                            <p class="mt-1 font-semibold first-letter:uppercase" x-text="dateLabel"></p>
+                                            <p class="mt-0.5 text-sm text-zinc-400"><span x-text="time"></span> · <span x-text="minutes(duration)"></span></p>
+                                        </div>
+                                    </div>
+                                    <button type="button" @click="goTo(2)" class="shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-brand-300 ring-1 ring-white/15">Alterar</button>
+                                </div>
+                                <div class="mt-4 border-t border-white/10 pt-3">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">Serviços</p>
+                                        <button type="button" @click="goTo(1)" class="text-xs font-medium text-brand-300">Alterar</button>
+                                    </div>
+                                    <ul class="mt-2 space-y-1.5 text-sm">
+                                        <template x-for="s in chosen" :key="s.id">
+                                            <li class="flex justify-between gap-3"><span class="truncate text-zinc-300" x-text="s.name"></span><span class="shrink-0 tabular-nums" x-text="money(priceOf(s))"></span></li>
+                                        </template>
+                                        <li class="flex justify-between gap-3" x-show="zone" x-cloak><span class="truncate text-zinc-300" x-text="'Leva e traz · ' + (zone?.name ?? '')"></span><span class="shrink-0" x-text="fee ? money(fee) : 'grátis'"></span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline justify-between bg-white/5 px-4 py-3">
+                                <span class="text-sm text-zinc-400">Total <span class="text-xs">· pago na entrega</span></span>
+                                <span class="font-display text-xl font-semibold" x-text="money(total)"></span>
+                            </div>
+                        </div>
+
                         <h3 class="font-display text-lg font-semibold text-zinc-900">Seus dados</h3>
                         <p class="mt-1 text-sm text-zinc-500">Usamos só para confirmar o agendamento.</p>
                         <div class="mt-6 grid gap-5 sm:grid-cols-2">

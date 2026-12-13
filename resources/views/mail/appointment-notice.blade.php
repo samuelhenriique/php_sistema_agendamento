@@ -33,5 +33,5 @@ Confirmar pelo WhatsApp
 </x-mail::button>
 @endif
 
-Código {{ $a->code }}
+Agendamento nº {{ $a->number }}
 </x-mail::message>

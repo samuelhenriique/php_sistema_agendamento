@@ -60,7 +60,10 @@ class AdminTest extends TestCase
         $this->get('/admin')->assertOk()->assertSee('João Lima');
         $this->get('/admin/agendamentos')->assertOk()->assertSee('João Lima');
         $this->get('/admin/agendamentos?q=4898888')->assertOk()->assertSee('João Lima');
-        $this->get(route('admin.appointments.show', $appointment))->assertOk()->assertSee($appointment->code);
+        $this->get(route('admin.appointments.show', $appointment))->assertOk()->assertSee('nº '.$appointment->number);
+        // Busca pelo número que o cliente fala ("é o 1001").
+        $this->get('/admin/agendamentos?q='.$appointment->number)->assertOk()->assertSee('João Lima');
+        $this->get('/admin/agendamentos?q=%23'.$appointment->number)->assertOk()->assertSee('João Lima');
         $this->get('/admin/clientes')->assertOk()->assertSee('João Lima');
         $this->get(route('admin.customers.show', $appointment->customer))->assertOk();
         $this->get('/admin/servicos')->assertOk();
