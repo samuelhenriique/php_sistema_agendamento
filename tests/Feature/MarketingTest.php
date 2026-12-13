@@ -252,7 +252,7 @@ class MarketingTest extends TestCase
         $this->get('/')
             ->assertSee('Serviço impecável, carro saiu brilhando!')
             ->assertSee('Bruno Martins')
-            ->assertSee('37 avaliações no Google')
+            ->assertSeeText('37 avaliações no Google')
             ->assertSee('4,9')
             ->assertSee('writereview?placeid=ChIJtest', false);
 

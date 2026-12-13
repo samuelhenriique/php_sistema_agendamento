@@ -63,6 +63,7 @@ export default (config) => ({
     stepError: '',
     submitting: false,
     inView: false,
+    direcao: 'frente', // para que lado o passo desliza
 
     init() {
         // 'Hoje' vem do servidor (fuso da loja), não do relógio do celular.
@@ -76,6 +77,20 @@ export default (config) => ({
         if (this.date && this.selected.length) {
             this.loadSlots(true);
         }
+
+        this.$watch('step', (novo, antigo) => {
+            this.direcao = novo >= antigo ? 'frente' : 'tras';
+        });
+
+        // O total dá um pulinho quando muda.
+        this.$watch('total', (novo, antigo) => {
+            if (novo === antigo) return;
+            this.$nextTick(() => document.querySelectorAll('[data-total]').forEach((el) => {
+                el.classList.remove('pulo');
+                void el.offsetWidth; // reinicia a animação
+                el.classList.add('pulo');
+            }));
+        });
 
         this.$watch('selected', () => {
             if (this.date) this.loadSlots();
