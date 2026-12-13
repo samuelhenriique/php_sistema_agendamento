@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'phone', 'email', 'winback_at'])]
+#[Fillable(['name', 'phone', 'email', 'notes', 'winback_at'])]
 class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
@@ -45,6 +45,12 @@ class Customer extends Model
             10 => sprintf('(%s) %s-%s', substr($d, 0, 2), substr($d, 2, 4), substr($d, 6)),
             default => $d,
         };
+    }
+
+    /** Link para ligar direto do celular. */
+    public function telUrl(): string
+    {
+        return 'tel:+'.(str_starts_with($this->phone, '55') && strlen($this->phone) > 11 ? $this->phone : '55'.$this->phone);
     }
 
     public function whatsappUrl(?string $text = null): string

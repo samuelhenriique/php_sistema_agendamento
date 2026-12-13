@@ -54,6 +54,15 @@ class CustomerController extends Controller
     }
 
     /** Marca que o cliente sumido foi chamado e abre o WhatsApp com a mensagem pronta. */
+    /** Anotações internas sobre o cliente. */
+    public function notes(Request $request, Customer $customer): RedirectResponse
+    {
+        $data = $request->validate(['notes' => ['nullable', 'string', 'max:2000']]);
+        $customer->update(['notes' => filled($data['notes'] ?? null) ? trim($data['notes']) : null]);
+
+        return back()->with('status', 'Anotações salvas.');
+    }
+
     public function winback(Customer $customer): RedirectResponse
     {
         $customer->loadMissing('vehicles');

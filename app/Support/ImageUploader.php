@@ -17,6 +17,13 @@ class ImageUploader
 
     public static function store(UploadedFile $file, string $dir): string
     {
+        // Sem a extensão GD (algumas instalações locais): guarda a foto original, sem reduzir.
+        if (! function_exists('imagecreatefromstring')) {
+            $ext = in_array($e = strtolower($file->guessExtension() ?: 'jpg'), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) ? $e : 'jpg';
+
+            return $file->storeAs(trim($dir, '/'), Str::uuid().'.'.$ext, 'public');
+        }
+
         $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
 
         if (! $source) {
