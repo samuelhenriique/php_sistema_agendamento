@@ -101,7 +101,7 @@ class CopiaBancoTest extends TestCase
 
         $this->assertSame(['atualizacao'], CopiaBanco::listar()->pluck('tipo')->all());
 
-        $comandos = collect(app(Schedule::class)->events())->map->command->implode(' ');
+        $comandos = collect(app(Schedule::class)->events())->map->description->implode(' ');
         $this->assertStringContainsString('banco:backup', $comandos);
     }
 }
