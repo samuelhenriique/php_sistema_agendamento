@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(ServicoSeeder::class);
+        $this->call(PausaAlmocoSeeder::class);
 
         $email = env('ADMIN_EMAIL') ?: config('negocio.admin_email');
         $adminPassword = env('ADMIN_PASSWORD') ?: config('negocio.admin_password');

@@ -37,6 +37,7 @@
             'Negócio' => [
                 ['admin.insights', 'admin.insights', 'chart', 'Números', true],
                 ['admin.expenses.index', 'admin.expenses.*', 'wallet', 'Despesas e lucro', true],
+                ['admin.quotes.index', 'admin.quotes.*', 'note', 'Orçamentos', true],
                 ['admin.services.index', 'admin.services.*', 'wrench', 'Serviços', true],
                 ['admin.zones.index', 'admin.zones.*', 'car', 'Leva e traz', true],
             ],

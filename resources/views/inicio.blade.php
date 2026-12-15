@@ -37,11 +37,11 @@
                     <p @class([
                         'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ring-1',
                         'bg-emerald-500/10 text-emerald-300 ring-emerald-400/20' => $openStatus['open'],
-                        'bg-white/5 text-zinc-300 ring-white/10' => ! $openStatus['open'],
+                        'bg-rose-500/10 text-rose-300 ring-rose-400/20' => ! $openStatus['open'],
                     ])>
                         <span class="relative flex size-2">
-                            @if ($openStatus['open'])<span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>@endif
-                            <span @class(['relative inline-flex size-2 rounded-full', 'bg-emerald-400' => $openStatus['open'], 'bg-zinc-500' => ! $openStatus['open']])></span>
+                            <span @class(['absolute inline-flex size-full animate-ping rounded-full opacity-60', 'bg-emerald-400' => $openStatus['open'], 'bg-rose-400' => ! $openStatus['open']])></span>
+                            <span @class(['relative inline-flex size-2 rounded-full', 'bg-emerald-400' => $openStatus['open'], 'bg-rose-400' => ! $openStatus['open']])></span>
                         </span>
                         {{ $openStatus['text'] }}
                     </p>
@@ -70,7 +70,7 @@
                     <a href="#agendar" class="btn-primary btn-brilho h-14 flex-1 px-7 text-base sm:flex-none">
                         <x-icone name="calendar" class="size-5"/> Agendar horário
                     </a>
-                    <a href="https://wa.me/{{ config('negocio.whatsapp') }}" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp" class="btn h-14 w-14 shrink-0 px-0 text-base text-white ring-1 ring-white/15 ring-inset hover:bg-white/5 sm:w-auto sm:px-7">
+                    <a href="https://wa.me/{{ config('negocio.whatsapp') }}?text={{ rawurlencode(config('negocio.whatsapp_greeting')) }}" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp" class="btn h-14 w-14 shrink-0 px-0 text-base text-white ring-1 ring-white/15 ring-inset hover:bg-white/5 sm:w-auto sm:px-7">
                         <x-marca name="whatsapp" class="size-6 text-emerald-400 sm:size-5"/> <span class="hidden sm:inline">Chamar no WhatsApp</span>
                     </a>
                 </div>
@@ -401,6 +401,10 @@
                 @endif
             </div>
         </section>
+    @endif
+
+    @if (config('negocio.address'))
+        @include('partials.localizacao')
     @endif
 
     {{-- Como funciona + pagamento, resumidos logo antes do agendamento --}}

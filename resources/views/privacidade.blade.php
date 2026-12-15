@@ -1,7 +1,7 @@
 <x-layouts.site title="Política de privacidade">
     @php
         $nome = config('negocio.name');
-        $whats = 'https://wa.me/'.config('negocio.whatsapp');
+        $whats = 'https://wa.me/'.config('negocio.whatsapp').'?text='.rawurlencode('Olá! Vim pelo site e tenho uma dúvida sobre os meus dados.');
         $telefone = preg_replace('/^55(\d{2})(\d{5})(\d{4})$/', '($1) $2-$3', config('negocio.whatsapp'));
         $atualizada = '13 de dezembro de 2026';
     @endphp
@@ -47,7 +47,7 @@
 
         <h2>4. Com quem compartilhamos</h2>
         <p>Não vendemos nem emprestamos seus dados. Eles ficam guardados na empresa de hospedagem do site e passam pelo serviço de e-mail usado para enviar as mensagens, só para o site funcionar. Também podemos informá-los quando a lei ou uma autoridade exigir.</p>
-        <p>Os botões de WhatsApp, Instagram, Google e Google Maps levam para esses serviços, que têm as suas próprias políticas de privacidade.</p>
+        <p>Os botões de WhatsApp, Instagram, Google, Google Maps e Waze levam para esses serviços, que têm as suas próprias políticas de privacidade. O mapa da seção "Onde estamos" é exibido pelo Google Maps.</p>
 
         <h2>5. Cookies e dados no aparelho</h2>
         <p>Usamos só cookies necessários para o site funcionar:</p>

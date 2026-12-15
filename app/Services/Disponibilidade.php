@@ -31,7 +31,8 @@ class Disponibilidade
         }
 
         $busy = $this->busyIntervals($open, $close, $ignoreAppointmentId);
-        $blocked = $this->blockedIntervals($date);
+        $blocked = $this->oneOffBlocks($date);
+        $pauses = $this->pauses($date);
         $earliest = $admin ? now()->startOfMinute() : now()->addMinutes(config('negocio.min_notice'));
         $step = config('negocio.slot_interval');
         $slots = [];
@@ -39,12 +40,31 @@ class Disponibilidade
         // Pelo site, o carro só é recebido até o último horário (o painel pode encaixar depois).
         $lastStart = ! $admin && config('negocio.last_start') ? $date->copy()->setTimeFromTimeString(config('negocio.last_start')) : null;
 
-        for ($start = $open->copy(); $start->copy()->addMinutes($duration)->lte($close); $start->addMinutes($step)) {
+        // Horários da grade (ex.: de 30 em 30 min) e o fim de cada pausa (13h15 depois do almoço).
+        $starts = collect();
+        for ($t = $open->copy(); $t->lt($close); $t->addMinutes($step)) {
+            $starts->push($t->copy());
+        }
+        $starts = $starts->merge($pauses->map(fn (array $p) => $p[1]->copy())->filter(fn (Carbon $t) => $t->gte($open) && $t->lt($close)))
+            ->unique(fn (Carbon $t) => $t->format("H:i"))
+            ->sortBy(fn (Carbon $t) => $t->getTimestamp());
+
+        foreach ($starts as $start) {
             if ($lastStart && $start->gt($lastStart)) {
                 break;
             }
 
-            $end = $start->copy()->addMinutes($duration);
+            // Na pausa (ex.: almoço) não se recebe carro.
+            if ($pauses->contains(fn (array $p) => $start->gte($p[0]) && $start->lt($p[1]))) {
+                continue;
+            }
+
+            // Serviço que atravessa a pausa fica parado e termina mais tarde.
+            $end = $this->extendByPauses($start, $duration, $pauses);
+
+            if ($end->gt($close)) {
+                continue;
+            }
 
             $slots[] = [
                 'time' => $start->format('H:i'),
@@ -165,6 +185,55 @@ class Disponibilidade
         }
 
         return $closed;
+    }
+
+    /**
+     * Fim real de um serviço: a duração de trabalho mais as pausas fixas (almoço) que ele atravessa.
+     */
+    public function endFor(Carbon $start, int $duration): Carbon
+    {
+        return $this->extendByPauses($start, $duration, $this->pauses($start));
+    }
+
+    /** @param Collection<int, array{0: Carbon, 1: Carbon}> $pauses */
+    private function extendByPauses(Carbon $start, int $duration, Collection $pauses): Carbon
+    {
+        $end = $start->copy()->addMinutes($duration);
+
+        foreach ($pauses as [$from, $to]) {
+            if ($from->gte($start) && $from->lt($end)) {
+                $end->addMinutes((int) $from->diffInMinutes($to));
+            }
+        }
+
+        return $end;
+    }
+
+    /**
+     * Pausas fixas da semana (ex.: almoço): o trabalho para, o carro fica e o serviço continua depois.
+     *
+     * @return Collection<int, array{0: Carbon, 1: Carbon}>
+     */
+    public function pauses(Carbon $date): Collection
+    {
+        return $this->partialBlocks($date, recurring: true);
+    }
+
+    /** Bloqueios avulsos de parte do dia (saída mais cedo, consulta): nada pode passar por eles. */
+    private function oneOffBlocks(Carbon $date): Collection
+    {
+        return $this->partialBlocks($date, recurring: false);
+    }
+
+    private function partialBlocks(Carbon $date, bool $recurring): Collection
+    {
+        $day = $date->copy()->startOfDay();
+
+        return BloqueioAgenda::forDate($day)
+            ->filter(fn (BloqueioAgenda $b) => $b->kind === 'block' && ! $b->isFullDay() && $b->recurring === $recurring)
+            ->map(fn (BloqueioAgenda $b) => $b->intervalOn($day))
+            ->sortBy(fn (array $i) => $i[0]->getTimestamp())
+            ->values();
     }
 
     /** Períodos bloqueados no dia (pausa fixa, saída mais cedo...). @return Collection<int, array{0: Carbon, 1: Carbon}> */

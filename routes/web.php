@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Route;
 // Site público
 Route::get('/', InicioController::class)->name('home');
 Route::view('/privacidade', 'privacidade')->name('privacy');
+
+// Mapa do site para o Google
+Route::get('/sitemap.xml', fn () => response()->view('sitemap', [], 200, ['Content-Type' => 'application/xml; charset=UTF-8']))->name('sitemap');
 Route::get('/horarios', DisponibilidadeController::class)->middleware('throttle:60,1')->name('availability');
 Route::post('/agendar', [AgendarController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');
 Route::get('/agendamento/{appointment}', [AgendarController::class, 'show'])->middleware('throttle:60,1')->name('booking.show');
@@ -24,6 +27,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/admin/logout', [AcessoController::class, 'destroy'])->middleware('auth')->name('logout');
 
 // Painel administrativo (dono e funcionários)
+// PDF do orçamento pelo link do WhatsApp (assinado: só abre com a assinatura certa)
+Route::get('/orcamento/{quote}.pdf', App\Http\Controllers\OrcamentoPublicoController::class)
+    ->middleware(['signed', 'throttle:30,1'])->name('quotes.pdf');
+
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\VisaoGeralController::class)->name('dashboard');
     Route::get('/agenda', Admin\AgendaController::class)->name('agenda');
@@ -76,6 +83,14 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/exportar/despesas', [Admin\ExportacaoController::class, 'expenses'])->name('export.expenses');
         Route::patch('/agendamentos/{appointment}/valor', [Admin\AgendamentoController::class, 'updateTotal'])->name('appointments.total');
         Route::post('/agendamentos/{appointment}/fotos/galeria', [Admin\FotoAgendamentoController::class, 'publish'])->name('appointments.photos.publish');
+
+        // Orçamentos em PDF para o cliente
+        Route::get('/orcamentos', [Admin\OrcamentoController::class, 'index'])->name('quotes.index');
+        Route::get('/orcamentos/novo', [Admin\OrcamentoController::class, 'create'])->name('quotes.create');
+        Route::post('/orcamentos', [Admin\OrcamentoController::class, 'store'])->name('quotes.store');
+        Route::get('/orcamentos/{quote}', [Admin\OrcamentoController::class, 'show'])->name('quotes.show');
+        Route::get('/orcamentos/{quote}/pdf', [Admin\OrcamentoController::class, 'pdf'])->name('quotes.pdf');
+        Route::delete('/orcamentos/{quote}', [Admin\OrcamentoController::class, 'destroy'])->name('quotes.destroy');
 
         Route::get('/configuracoes', [Admin\ConfiguracaoController::class, 'edit'])->name('settings.edit');
         Route::put('/configuracoes', [Admin\ConfiguracaoController::class, 'update'])->name('settings.update');

@@ -32,7 +32,7 @@
             <section class="card overflow-hidden">
                 <div class="border-b border-zinc-100 px-5 py-4">
                     <h2 class="font-display font-semibold text-zinc-900">Pausas fixas</h2>
-                    <p class="text-xs text-zinc-500">Repetem toda semana, como o horário de almoço.</p>
+                    <p class="text-xs text-zinc-500">Repetem toda semana, como o almoço. Nesse período o site não recebe carro; o serviço que começou antes fica parado e termina mais tarde.</p>
                 </div>
                 <ul class="divide-y divide-zinc-100">
                     @forelse ($recurring as $block)
