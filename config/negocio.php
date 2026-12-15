@@ -9,15 +9,21 @@ return [
     */
 
     'name' => env('APP_NAME', 'FR Lavação & Estética'),
+    // Nome curto (nome do arquivo do orçamento, por exemplo).
+    'short_name' => 'FR Estética',
 
     // Acesso do dono ao painel (aplicado por admin:sincronizar e na primeira instalação).
     'admin_email' => env('ADMIN_EMAIL', 'admin@frestetica.local'),
     'admin_password' => env('ADMIN_PASSWORD'),
     'tagline' => 'Cuidado em cada detalhe do seu carro',
     'whatsapp' => env('BUSINESS_WHATSAPP', '5548998335184'),
+    // Mensagem que já vem escrita quando o cliente toca no WhatsApp pelo site.
+    'whatsapp_greeting' => 'Olá! Vim pelo site e gostaria de mais informações.',
     'instagram' => env('BUSINESS_INSTAGRAM', 'fr__estetica'),
-    'address' => env('BUSINESS_ADDRESS'),
-    'city' => env('BUSINESS_CITY'),
+    // Endereço da loja (aparece em "Onde estamos", no rodapé e no orçamento). Dá para mudar no painel.
+    'address' => env('BUSINESS_ADDRESS') ?: 'R. Antônio Rossi, 99 - Vila Zuleima',
+    'city' => env('BUSINESS_CITY') ?: 'Criciúma - SC',
+    'postal_code' => env('BUSINESS_POSTAL_CODE') ?: '88817-140',
 
     /*
     |--------------------------------------------------------------------------
@@ -64,7 +70,7 @@ return [
 
     // Link do perfil no Google (Maps) e, se tiver, o link direto "escrever avaliação".
     'google_place_id' => env('BUSINESS_GOOGLE_PLACE_ID'),
-    'google_url' => env('BUSINESS_GOOGLE_URL'),
+    'google_url' => env('BUSINESS_GOOGLE_URL') ?: 'https://maps.app.goo.gl/j7KDZ6GHHHiuAsPb8',
     // Vazio: com o Place ID, abre direto a janela de avaliação; sem ele, o perfil.
     'google_review_url' => env('BUSINESS_GOOGLE_REVIEW_URL'),
 
@@ -123,6 +129,9 @@ return [
     'slot_interval' => 30,
     'min_notice' => 60,
     'max_days_ahead' => 45,
+
+    // Orçamento: quantos dias vale, por padrão (dá para mudar em cada um).
+    'quote_valid_days' => 7,
     'cancel_notice' => 120,
 
 ];

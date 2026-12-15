@@ -49,6 +49,8 @@ class CabecalhosSeguranca
                 "connect-src 'self'",
                 "worker-src 'self'",
                 "manifest-src 'self'",
+                // Mapa do Google na seção "Onde estamos".
+                "frame-src https://maps.google.com https://www.google.com",
                 "frame-ancestors 'self'",
                 // Os botões "Lembrar", "Avisar que está pronto" e "Chamar" enviam o formulário e seguem para o WhatsApp.
                 "form-action 'self' https://wa.me https://api.whatsapp.com",

@@ -4,19 +4,34 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('negocio.name') }}</title>
-    <meta name="description" content="Lavação e estética automotiva: lavagem, higienização, polimento e vitrificação. Agende online em poucos cliques.">
+    @php
+        $cidade = trim(explode(' - ', (string) config('negocio.city'))[0]);
+        $emCidade = $cidade !== '' ? ' em '.$cidade : '';
+        $pageTitle = isset($title) ? $title.' · '.config('negocio.name') : config('negocio.name').' · Lavação e estética automotiva'.$emCidade;
+        $pageDescription = 'Lavação e estética automotiva'.$emCidade.': lavagem, higienização interna, polimento e vitrificação. Agende online em 1 minuto e pague só na entrega.';
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <link rel="canonical" href="{{ url()->current() }}">
     <meta name="theme-color" content="#0a0d11">
     <link rel="icon" type="image/webp" href="{{ asset('images/logo-128.webp') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo.jpg') }}">
-    <meta property="og:title" content="{{ config('negocio.name') }}">
-    <meta property="og:description" content="Lavação e estética automotiva. Agende online em poucos cliques.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="{{ config('negocio.name') }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:image" content="{{ asset('images/logo.jpg') }}">
+    <meta name="twitter:card" content="summary">
+    @if (request()->routeIs('home'))
+        {!! \App\Support\DadosEstruturados::script() !!}
+    @endif
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white">
-    @php $whats = 'https://wa.me/'.config('negocio.whatsapp'); @endphp
+    @php $whats = 'https://wa.me/'.config('negocio.whatsapp').'?text='.rawurlencode(config('negocio.whatsapp_greeting')); @endphp
     @php $insta = 'https://www.instagram.com/'.config('negocio.instagram').'/'; @endphp
 
     <header x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = window.scrollY > 20"
@@ -32,6 +47,7 @@
                 <a href="{{ route('home') }}#servicos" class="hover:text-white">Serviços</a>
                 <a href="{{ route('home') }}#avaliacoes" class="hover:text-white">Avaliações</a>
                 <a href="{{ route('home') }}#pagamento" class="hover:text-white">Pagamento</a>
+                @if (config('negocio.address'))<a href="{{ route('home') }}#localizacao" class="hover:text-white">Localização</a>@endif
                 <a href="{{ route('home') }}#contato" class="hover:text-white">Contato</a>
                 <a href="{{ route('home') }}#agendar" class="btn-primary btn-brilho btn-sm">Agendar agora</a>
             </nav>
@@ -47,6 +63,7 @@
                 <a href="{{ route('home') }}#servicos" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Serviços</a>
                 <a href="{{ route('home') }}#avaliacoes" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Avaliações</a>
                 <a href="{{ route('home') }}#pagamento" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Pagamento</a>
+                @if (config('negocio.address'))<a href="{{ route('home') }}#localizacao" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Localização</a>@endif
                 <a href="{{ route('home') }}#contato" class="rounded-lg px-3 py-2.5 hover:bg-white/5">Contato</a>
                 <a href="{{ route('home') }}#agendar" class="btn-primary mt-2">Agendar agora</a>
             </div>
@@ -143,9 +160,12 @@
                         <span @class([
                             'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold',
                             'bg-emerald-500/10 text-emerald-400' => $status['open'],
-                            'bg-white/5 text-zinc-400' => ! $status['open'],
+                            'bg-rose-500/10 text-rose-300' => ! $status['open'],
                         ])>
-                            <span @class(['size-1.5 rounded-full', 'bg-emerald-400' => $status['open'], 'bg-zinc-500' => ! $status['open']])></span>
+                            <span class="relative flex size-1.5">
+                                <span @class(['absolute inline-flex size-full animate-ping rounded-full opacity-60', 'bg-emerald-400' => $status['open'], 'bg-rose-400' => ! $status['open']])></span>
+                                <span @class(['relative inline-flex size-1.5 rounded-full', 'bg-emerald-400' => $status['open'], 'bg-rose-400' => ! $status['open']])></span>
+                            </span>
                             {{ $status['open'] ? 'Aberto' : 'Fechado' }}
                         </span>
                     </div>

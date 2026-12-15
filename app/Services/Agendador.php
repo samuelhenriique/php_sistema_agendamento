@@ -98,7 +98,7 @@ class Agendador
                 'vehicle_id' => $vehicle->id,
                 'vehicle_size' => $size,
                 'starts_at' => $start,
-                'ends_at' => $start->copy()->addMinutes($duration),
+                'ends_at' => $this->availability->endFor($start, $duration),
                 'status' => $admin ? StatusAgendamento::Confirmed : StatusAgendamento::Pending,
                 'source' => $admin ? 'admin' : 'site',
                 'total_cents' => $totalOverride ?? $prices->sum() + ($zone?->fee_cents ?? 0),
@@ -131,7 +131,7 @@ class Agendador
 
             $appointment->update([
                 'starts_at' => $start,
-                'ends_at' => $start->copy()->addMinutes($appointment->duration_minutes),
+                'ends_at' => $this->availability->endFor($start, $appointment->duration_minutes),
             ]);
 
             return $appointment;

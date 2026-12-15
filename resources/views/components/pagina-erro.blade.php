@@ -1,7 +1,7 @@
 {{-- Página de erro no visual da loja. Feita para não depender do banco: funciona até quando o servidor está com problema. --}}
 @props(['code', 'title', 'message', 'reload' => false])
 @php
-    $whats = 'https://wa.me/'.config('negocio.whatsapp');
+    $whats = 'https://wa.me/'.config('negocio.whatsapp').'?text='.rawurlencode(config('negocio.whatsapp_greeting'));
     $painel = false;
     try { $painel = request()->is('admin', 'admin/*') && auth()->check(); } catch (\Throwable) {}
     // Depois de um envio (POST), "tentar de novo" volta para a página do formulário.

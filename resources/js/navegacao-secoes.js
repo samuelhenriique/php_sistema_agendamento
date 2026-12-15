@@ -3,6 +3,7 @@ const SECTIONS = [
     ['servicos', 'Serviços'],
     ['resultados', 'Resultados'],
     ['avaliacoes', 'Avaliações'],
+    ['localizacao', 'Onde fica'],
     ['agendar', 'Agendar'],
     ['contato', 'Contato'],
 ];

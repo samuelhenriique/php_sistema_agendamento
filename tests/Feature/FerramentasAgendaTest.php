@@ -126,13 +126,16 @@ class FerramentasAgendaTest extends TestCase
             'recurring' => 1, 'weekdays' => [1, 2, 3, 4, 5], 'start_time' => '12:00', 'end_time' => '13:00', 'reason' => 'Almoço',
         ])->assertSessionHasNoErrors();
 
-        $this->assertFalse($this->slot('2026-12-15', '11:30')['available']); // terça
+        // Pausa fixa: não recebe carro no almoço, mas o serviço que começa antes atravessa e termina depois.
+        $this->assertNull($this->slot('2026-12-15', '12:00')); // terça
+        $this->assertNull($this->slot('2026-12-15', '12:30'));
+        $this->assertTrue($this->slot('2026-12-15', '11:30')['available']);
         $this->assertTrue($this->slot('2026-12-15', '13:00')['available']);
         $this->assertTrue($this->slot('2026-12-19', '12:00')['available']); // sábado não tem pausa
 
         $block = BloqueioAgenda::sole();
         $this->delete(route('admin.blocks.destroy', $block))->assertRedirect();
-        $this->assertTrue($this->slot('2026-12-15', '11:30')['available']);
+        $this->assertTrue($this->slot('2026-12-15', '12:00')['available']);
     }
 
     public function test_block_warns_about_existing_appointments(): void
