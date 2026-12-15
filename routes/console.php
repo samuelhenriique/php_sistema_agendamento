@@ -29,16 +29,20 @@ Artisan::command('admin:sincronizar', function () {
     $this->info("Admin {$email} usando a senha de ADMIN_PASSWORD.");
 })->purpose('Aplica ADMIN_PASSWORD ao admin');
 
+// Tarefas agendadas. Rodam dentro do próprio processo do cron (Schedule::call + Artisan::call):
+// a Hostinger bloqueia proc_open, que o Schedule::command usa para abrir um processo separado,
+// e aí nenhuma tarefa rodava. Em produção, o cron chama "php artisan schedule:run" a cada minuto.
+$tarefa = fn (string $comando) => Schedule::call(fn () => Artisan::call($comando))->name($comando);
+
 // Resumo da agenda de amanhã para o dono, toda noite.
-// Em produção, rode o agendador do Laravel (veja o README).
-Schedule::command('agenda:resumo')->dailyAt(config('negocio.daily_agenda_at', '19:00'))->timezone(config('app.timezone'));
+$tarefa('agenda:resumo')->dailyAt(config('negocio.daily_agenda_at', '19:00'))->timezone(config('app.timezone'));
 
 // Lembrete do dia anterior aos clientes que informaram e-mail.
-Schedule::command('lembretes:enviar')->dailyAt(config('negocio.reminders_at', '10:00'))->timezone(config('app.timezone'));
+$tarefa('lembretes:enviar')->dailyAt(config('negocio.reminders_at', '10:00'))->timezone(config('app.timezone'));
 
 // Hospedagem compartilhada (Hostinger): conclui cada publicação sozinho (migrations, caches...).
 // Só age quando chega uma versão nova ou o .env muda; no resto do tempo não faz nada.
-Schedule::command('sistema:atualizar')->everyMinute()->withoutOverlapping(10);
+$tarefa('sistema:atualizar')->everyMinute()->withoutOverlapping(10);
 
 // Cópia de segurança do banco toda madrugada (guarda as últimas 14). Veja app/Support/CopiaBanco.php.
-Schedule::command('banco:backup')->dailyAt('03:00')->timezone(config('app.timezone'));
+$tarefa('banco:backup')->dailyAt('03:00')->timezone(config('app.timezone'));
